@@ -1,0 +1,211 @@
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router";
+import { ArrowLeft, CreditCard, Shield, Lock, CheckCircle2 } from "lucide-react";
+import { orders } from "../data/mockData";
+
+export function PaymentScreen() {
+  const { orderId } = useParams();
+  const navigate = useNavigate();
+  const order = orders.find((o) => o.id === orderId);
+
+  const [cardData, setCardData] = useState({
+    number: "",
+    name: "",
+    expiry: "",
+    cvv: "",
+  });
+
+  if (!order) {
+    return <div>Заказ не найден</div>;
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Mock payment
+    navigate("/app/orders");
+  };
+
+  const formatCardNumber = (value: string) => {
+    return value
+      .replace(/\s/g, "")
+      .replace(/(\d{4})/g, "$1 ")
+      .trim();
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 max-w-md mx-auto pb-24">
+      {/* Header */}
+      <div className="bg-blue-700 px-6 pt-12 pb-6">
+        <button onClick={() => navigate(-1)} className="mb-4">
+          <ArrowLeft className="w-6 h-6 text-white" />
+        </button>
+        <h1 className="text-2xl font-bold text-white mb-2">Оплата</h1>
+        <div className="flex items-center gap-2 text-sm text-blue-100">
+          <Shield className="w-4 h-4" />
+          <span>Безопасная сделка</span>
+        </div>
+      </div>
+
+      {/* Security Info */}
+      <div className="px-6 py-6">
+        <div className="bg-white rounded-2xl p-4 shadow-sm">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+              <Shield className="w-6 h-6 text-green-600" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-gray-900">Защита платежа</h3>
+              <p className="text-sm text-gray-600">Деньги в безопасности</p>
+            </div>
+          </div>
+          <p className="text-sm text-gray-700 leading-relaxed">
+            Средства будут заморожены и переведены исполнителю только после выполнения
+            работы и вашего подтверждения.
+          </p>
+        </div>
+      </div>
+
+      {/* Order Summary */}
+      <div className="px-6 pb-6">
+        <div className="bg-white rounded-2xl p-4 shadow-sm">
+          <h3 className="font-semibold text-gray-900 mb-4">Детали заказа</h3>
+          
+          <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100">
+            <img
+              src={order.providerPhoto}
+              alt={order.providerName}
+              className="w-12 h-12 rounded-xl object-cover"
+            />
+            <div>
+              <div className="font-semibold text-gray-900">{order.providerName}</div>
+              <div className="text-sm text-gray-600">{order.service}</div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Стоимость услуги</span>
+              <span className="font-semibold text-gray-900">{order.price}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Комиссия сервиса</span>
+              <span className="font-semibold text-gray-900">0 ₸</span>
+            </div>
+            <div className="pt-2 border-t border-gray-100">
+              <div className="flex justify-between">
+                <span className="font-semibold text-gray-900">Итого</span>
+                <span className="text-xl font-bold text-blue-700">{order.price}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Payment Form */}
+      <form onSubmit={handleSubmit} className="px-6 space-y-4">
+        <div className="bg-white rounded-2xl p-4 shadow-sm">
+          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <CreditCard className="w-5 h-5" />
+            Данные карты
+          </h3>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Номер карты
+              </label>
+              <input
+                type="text"
+                value={cardData.number}
+                onChange={(e) =>
+                  setCardData({
+                    ...cardData,
+                    number: formatCardNumber(e.target.value.slice(0, 19)),
+                  })
+                }
+                placeholder="1234 5678 9012 3456"
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Имя владельца
+              </label>
+              <input
+                type="text"
+                value={cardData.name}
+                onChange={(e) =>
+                  setCardData({ ...cardData, name: e.target.value.toUpperCase() })
+                }
+                placeholder="IVAN IVANOV"
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Срок действия
+                </label>
+                <input
+                  type="text"
+                  value={cardData.expiry}
+                  onChange={(e) => {
+                    let value = e.target.value.replace(/\D/g, "");
+                    if (value.length >= 2) {
+                      value = value.slice(0, 2) + "/" + value.slice(2, 4);
+                    }
+                    setCardData({ ...cardData, expiry: value });
+                  }}
+                  placeholder="MM/YY"
+                  maxLength={5}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  CVV
+                </label>
+                <input
+                  type="text"
+                  value={cardData.cvv}
+                  onChange={(e) =>
+                    setCardData({
+                      ...cardData,
+                      cvv: e.target.value.replace(/\D/g, "").slice(0, 3),
+                    })
+                  }
+                  placeholder="123"
+                  maxLength={3}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center gap-2 text-xs text-gray-600">
+            <Lock className="w-4 h-4" />
+            <span>Ваши данные защищены и не передаются третьим лицам</span>
+          </div>
+        </div>
+      </form>
+
+      {/* Bottom Button */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 max-w-md mx-auto">
+        <button
+          onClick={handleSubmit}
+          className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm flex items-center justify-center gap-2"
+        >
+          <CheckCircle2 className="w-5 h-5" />
+          Подтвердить оплату
+        </button>
+      </div>
+    </div>
+  );
+}

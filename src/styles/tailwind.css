@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme {
+  --spacing: 0.25rem;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  /* Добавьте сюда другие переменные, если они нужны */
+}

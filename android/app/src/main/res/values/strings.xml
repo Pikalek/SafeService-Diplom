@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SafeService</string>
+    <string name="title_activity_main">SafeService</string>
+    <string name="package_name">kz.safeservice.app</string>
+    <string name="custom_url_scheme">kz.safeservice.app</string>
+</resources>

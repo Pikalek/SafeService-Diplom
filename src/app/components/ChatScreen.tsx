@@ -1,4 +1,4 @@
-import { useState, useRef } from "react"; // Добавили useRef
+import { useState, useRef, type ChangeEvent, type FormEvent } from "react";
 import { useParams, useNavigate } from "react-router";
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   Shield,
 } from "lucide-react";
 import { orders } from "../data/mockData";
+import { useAppContext } from "../../context/AppContext";
 
 interface ChatMessage {
   id: string;
@@ -18,6 +19,8 @@ interface ChatMessage {
 }
 
 export function ChatScreen() {
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const { orderId } = useParams();
   const navigate = useNavigate();
   const order = orders.find((o) => o.id === orderId);
@@ -26,45 +29,42 @@ export function ChatScreen() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "1",
-      text: "Здравствуйте! Принял ваш заказ.",
+      text: t("Здравствуйте! Принял ваш заказ."),
       sender: "provider",
       timestamp: "10:00",
     },
     {
       id: "2",
-      text: "Здравствуйте! Когда сможете приступить?",
+      text: t("Здравствуйте! Когда сможете приступить?"),
       sender: "user",
       timestamp: "10:05",
     },
     {
       id: "3",
-      text: "Буду через 30 минут",
+      text: t("Буду через 30 минут"),
       sender: "provider",
       timestamp: "10:25",
     },
   ]);
 
-  // --- ЛОГИКА ФАЙЛОВ ---
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   const triggerFileSelect = () => fileInputRef.current?.click();
   const triggerImageSelect = () => imageInputRef.current?.click();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      alert(`Файл "${file.name}" выбран для отправки`);
-      // Здесь в будущем будет логика загрузки на сервер
+      alert(`${t("Файл")} "${file.name}" ${t("выбран для отправки")}`);
     }
   };
-  // ----------------------
 
   if (!order) {
-    return <div className="p-10 text-center">Заказ не найден</div>;
+    return <div className="p-10 text-center">{t("Заказ не найден")}</div>;
   }
 
-  const handleSend = (e: React.FormEvent) => {
+  const handleSend = (e: FormEvent) => {
     e.preventDefault();
     if (message.trim()) {
       const newMessage: ChatMessage = {
@@ -83,20 +83,18 @@ export function ChatScreen() {
 
   return (
     <div className="h-screen bg-gray-50 max-w-md mx-auto flex flex-col overflow-hidden">
-      
-      {/* Скрытые элементы управления файлами */}
-      <input 
-        type="file" 
-        ref={fileInputRef} 
-        onChange={handleFileChange} 
-        className="hidden" 
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        className="hidden"
       />
-      <input 
-        type="file" 
-        accept="image/*" 
-        ref={imageInputRef} 
-        onChange={handleFileChange} 
-        className="hidden" 
+      <input
+        type="file"
+        accept="image/*"
+        ref={imageInputRef}
+        onChange={handleFileChange}
+        className="hidden"
       />
 
       {/* Header */}
@@ -125,7 +123,7 @@ export function ChatScreen() {
 
         <div className="flex items-center gap-2 text-[10px] text-green-600 bg-green-50 px-2.5 py-1 rounded-full w-fit">
           <Shield className="w-3.5 h-3.5" />
-          <span className="font-bold uppercase tracking-wider">Чат защищен</span>
+          <span className="font-bold uppercase tracking-wider">{t("Чат защищен")}</span>
         </div>
       </div>
 
@@ -179,7 +177,7 @@ export function ChatScreen() {
             type="text"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Сообщение..."
+            placeholder={t("Сообщение...")}
             className="flex-1 px-4 py-2.5 bg-gray-100 border-none rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-700/20 text-sm transition-all"
           />
 

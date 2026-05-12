@@ -15,7 +15,7 @@ import { useApp } from '../../context/AppContext';
 
 export function ProfileScreen() {
   const navigate = useNavigate();
-  const { user } = useApp(); 
+  const { user, t } = useApp(); // Добавили t для перевода
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   const handleConfirmLogout = () => {
@@ -31,7 +31,6 @@ export function ProfileScreen() {
         <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center gap-4">
             <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center border-4 border-blue-600/30 shadow-xl overflow-hidden">
-               {/* Аватар меняется в зависимости от имени */}
                <img 
                 src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`} 
                 alt="avatar" 
@@ -40,8 +39,7 @@ export function ProfileScreen() {
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">{user.name}</h2>
-              {/* ТУТ ТЕПЕРЬ ЖИВОЙ НОМЕР ИЗ КОНТЕКСТА */}
-              <p className="text-blue-100 opacity-80">{user.phone || "Номер не указан"}</p>
+              <p className="text-blue-100 opacity-80">{user.phone || t("Номер не указан")}</p>
             </div>
           </div>
           
@@ -59,15 +57,15 @@ export function ProfileScreen() {
         <div className="bg-white rounded-3xl shadow-lg p-4 grid grid-cols-3 gap-4 border border-gray-100">
           <div className="text-center">
             <div className="text-2xl font-bold text-gray-900">12</div>
-            <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Заказов</div>
+            <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">{t("Заказов")}</div>
           </div>
           <div className="text-center border-x border-gray-100">
             <div className="text-2xl font-bold text-gray-900">3</div>
-            <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Избранное</div>
+            <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">{t("Избранное")}</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-gray-900">5.0</div>
-            <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Рейтинг</div>
+            <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">{t("Рейтинг")}</div>
           </div>
         </div>
       </div>
@@ -78,8 +76,8 @@ export function ProfileScreen() {
           <div className="bg-gradient-to-r from-blue-700 to-blue-600 rounded-2xl p-4 text-white shadow-md shadow-blue-200 mb-2">
             <div className="flex justify-between items-center">
               <div>
-                <p className="text-xs text-blue-100">Ваш статус:</p>
-                <p className="font-bold text-lg">Специалист ({user.category})</p>
+                <p className="text-xs text-blue-100">{t("Ваш статус")}:</p>
+                <p className="font-bold text-lg">{t("Специалист")} ({t(user.category)})</p>
                 {user.skills && <p className="text-[10px] text-blue-100 mt-1 opacity-80">{user.skills}</p>}
               </div>
               <div className="bg-white/20 p-2 rounded-lg text-xs font-bold uppercase tracking-tighter">Active</div>
@@ -97,8 +95,8 @@ export function ProfileScreen() {
                 <User className="w-5 h-5 text-indigo-600" />
               </div>
               <div>
-                <div className="font-semibold text-gray-900 text-sm">Мои данные</div>
-                <div className="text-xs text-gray-500">Навыки, услуги и контакты</div>
+                <div className="font-semibold text-gray-900 text-sm">{t("Мои данные")}</div>
+                <div className="text-xs text-gray-500">{t("Навыки, услуги и контакты")}</div>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-gray-300" />
@@ -113,8 +111,8 @@ export function ProfileScreen() {
                 <Shield className="w-5 h-5 text-blue-700" />
               </div>
               <div>
-                <div className="font-semibold text-gray-900 text-sm">Центр безопасности</div>
-                <div className="text-xs text-gray-500">Защита аккаунта</div>
+                <div className="font-semibold text-gray-900 text-sm">{t("Центр безопасности")}</div>
+                <div className="text-xs text-gray-500">{t("Защита аккаунта")}</div>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-gray-300" />
@@ -129,8 +127,8 @@ export function ProfileScreen() {
                 <Settings className="w-5 h-5 text-gray-700" />
               </div>
               <div>
-                <div className="font-semibold text-gray-900 text-sm">Настройки</div>
-                <div className="text-xs text-gray-500">Язык и уведомления</div>
+                <div className="font-semibold text-gray-900 text-sm">{t("Настройки")}</div>
+                <div className="text-xs text-gray-500">{t("Язык и уведомления")}</div>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-gray-300" />
@@ -145,8 +143,8 @@ export function ProfileScreen() {
                 <Bell className="w-5 h-5 text-orange-600" />
               </div>
               <div>
-                <div className="font-semibold text-gray-900 text-sm">Уведомления</div>
-                <div className="text-xs text-gray-500">Настройки пушей</div>
+                <div className="font-semibold text-gray-900 text-sm">{t("Уведомления")}</div>
+                <div className="text-xs text-gray-500">{t("Настройки пушей")}</div>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-gray-300" />
@@ -163,8 +161,8 @@ export function ProfileScreen() {
                 <HelpCircle className="w-5 h-5 text-green-600" />
               </div>
               <div className="text-left">
-                <div className="font-semibold text-gray-900 text-sm">Помощь</div>
-                <div className="text-xs text-gray-500">FAQ и поддержка</div>
+                <div className="font-semibold text-gray-900 text-sm">{t("Помощь")}</div>
+                <div className="text-xs text-gray-500">{t("FAQ и поддержка")}</div>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-gray-300" />
@@ -179,7 +177,7 @@ export function ProfileScreen() {
             <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition-colors">
               <LogOut className="w-5 h-5 text-red-600" />
             </div>
-            <div className="text-left font-semibold text-red-600 text-sm">Выйти</div>
+            <div className="text-left font-semibold text-red-600 text-sm">{t("Выйти")}</div>
           </div>
           <ChevronRight className="w-5 h-5 text-red-200" />
         </button>
@@ -192,21 +190,21 @@ export function ProfileScreen() {
             <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-6 mx-auto">
               <AlertCircle className="w-8 h-8 text-red-600" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Завершить сеанс?</h3>
-            <p className="text-gray-500 mb-8 text-sm">Ваши настройки сохранятся, но придется авторизоваться снова.</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">{t("Завершить сеанс?")}</h3>
+            <p className="text-gray-500 mb-8 text-sm">{t("Ваши настройки сохранятся, но придется авторизоваться снова.")}</p>
             
             <div className="flex flex-col gap-3">
               <button 
                 onClick={handleConfirmLogout} 
                 className="w-full py-4 bg-red-600 text-white rounded-2xl font-bold shadow-lg shadow-red-200 active:scale-95 transition-all"
               >
-                Да, выйти
+                {t("Да, выйти")}
               </button>
               <button 
                 onClick={() => setShowExitConfirm(false)} 
                 className="w-full py-4 bg-gray-100 text-gray-700 rounded-2xl font-bold active:scale-95 transition-all"
               >
-                Отмена
+                {t("Отмена")}
               </button>
             </div>
           </div>

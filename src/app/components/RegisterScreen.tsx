@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Shield, Eye, EyeOff, Check, X } from "lucide-react";
+import { useApp } from "../../context/AppContext"; // Импортируем контекст
 
 export function RegisterScreen() {
+  const { t } = useApp(); // Подключаем функцию перевода
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -11,7 +13,6 @@ export function RegisterScreen() {
     confirmPassword: "",
   });
 
-  // Состояние ошибок
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -20,7 +21,6 @@ export function RegisterScreen() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
-    // Очищаем ошибку поля при вводе
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
@@ -30,24 +30,24 @@ export function RegisterScreen() {
     const newErrors: Record<string, string> = {};
 
     if (formData.name.trim().length < 2) {
-      newErrors.name = "Введите полное имя";
+      newErrors.name = t("Введите полное имя");
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      newErrors.email = "Некорректный email";
+      newErrors.email = t("Некорректный email");
     }
 
     if (formData.phone.length < 10) {
-      newErrors.phone = "Введите корректный номер телефона";
+      newErrors.phone = t("Введите корректный номер телефона");
     }
 
     if (formData.password.length < 8) {
-      newErrors.password = "Пароль должен быть не менее 8 символов";
+      newErrors.password = t("Пароль должен быть не менее 8 символов");
     }
 
     if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Пароли не совпадают";
+      newErrors.confirmPassword = t("Пароли не совпадают");
     }
 
     setErrors(newErrors);
@@ -73,7 +73,7 @@ export function RegisterScreen() {
   };
 
   const passwordStrength = getPasswordStrength();
-  const strengthLabels = ["Слабый", "Средний", "Хороший", "Отличный"];
+  const strengthLabels = [t("Слабый"), t("Средний"), t("Хороший"), t("Отличный")];
   const strengthColors = ["bg-red-500", "bg-orange-500", "bg-yellow-500", "bg-green-500"];
 
   return (
@@ -83,14 +83,14 @@ export function RegisterScreen() {
           <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-4">
             <Shield className="w-8 h-8 text-blue-700" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Регистрация</h1>
-          <p className="text-gray-600">Создайте безопасный аккаунт</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("Регистрация")}</h1>
+          <p className="text-gray-600">{t("Создайте безопасный аккаунт")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           {/* Имя */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Имя</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t("Имя")}</label>
             <input
               type="text"
               name="name"
@@ -99,14 +99,14 @@ export function RegisterScreen() {
               className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                 errors.name ? "border-red-500 bg-red-50" : "border-gray-300 focus:ring-blue-700"
               }`}
-              placeholder="Сисенов Бекзат"
+              placeholder={t("Имя Фамилия")}
             />
             {errors.name && <p className="text-red-500 text-xs mt-1 ml-1">{errors.name}</p>}
           </div>
 
           {/* Телефон */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t("Телефон")}</label>
             <input
               type="tel"
               name="phone"
@@ -122,7 +122,7 @@ export function RegisterScreen() {
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t("Email")}</label>
             <input
               type="email"
               name="email"
@@ -138,7 +138,7 @@ export function RegisterScreen() {
 
           {/* Пароль */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Пароль</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t("Пароль")}</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -172,7 +172,7 @@ export function RegisterScreen() {
                   ))}
                 </div>
                 <p className="text-xs text-gray-600">
-                  {passwordStrength > 0 && `Надежность: ${strengthLabels[passwordStrength - 1]}`}
+                  {passwordStrength > 0 && `${t("Надежность")}: ${strengthLabels[passwordStrength - 1]}`}
                 </p>
                 {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
               </div>
@@ -181,7 +181,7 @@ export function RegisterScreen() {
 
           {/* Подтверждение пароля */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Подтверждение пароля</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t("Подтверждение пароля")}</label>
             <div className="relative">
               <input
                 type={showConfirmPassword ? "text" : "password"}
@@ -205,11 +205,11 @@ export function RegisterScreen() {
               <div className="mt-2 flex items-center gap-1 text-sm">
                 {formData.password === formData.confirmPassword ? (
                   <div className="flex items-center text-green-600 gap-1">
-                    <Check className="w-4 h-4" /> <span>Пароли совпадают</span>
+                    <Check className="w-4 h-4" /> <span>{t("Пароли совпадают")}</span>
                   </div>
                 ) : (
                   <div className="flex items-center text-red-600 gap-1">
-                    <X className="w-4 h-4" /> <span>Пароли не совпадают</span>
+                    <X className="w-4 h-4" /> <span>{t("Пароли не совпадают")}</span>
                   </div>
                 )}
               </div>
@@ -220,13 +220,13 @@ export function RegisterScreen() {
             type="submit"
             className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-all shadow-sm active:scale-95"
           >
-            Зарегистрироваться
+            {t("Зарегистрироваться")}
           </button>
         </form>
 
         <div className="mt-6 text-center">
-          <span className="text-gray-600">Уже есть аккаунт? </span>
-          <Link to="/login" className="text-blue-700 font-semibold hover:underline">Войти</Link>
+          <span className="text-gray-600">{t("Уже есть аккаунт?")} </span>
+          <Link to="/login" className="text-blue-700 font-semibold hover:underline">{t("Войти")}</Link>
         </div>
       </div>
     </div>

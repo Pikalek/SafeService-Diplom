@@ -1,38 +1,36 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Shield, Eye, EyeOff, Fingerprint } from "lucide-react";
+import { useAppContext } from "../../context/AppContext";
 
 export function LoginScreen() {
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  
-  // Добавляем состояние для ошибок
   const [errors, setErrors] = useState({ email: "", password: "" });
-  
+
   const navigate = useNavigate();
 
-  // Функция валидации
   const validate = () => {
     let valid = true;
     let newErrors = { email: "", password: "" };
 
-    // Валидация Email (простая проверка на формат)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email) {
-      newErrors.email = "Введите Email";
+      newErrors.email = t("Введите Email");
       valid = false;
     } else if (!emailRegex.test(email)) {
-      newErrors.email = "Неверный формат почты";
+      newErrors.email = t("Неверный формат почты");
       valid = false;
     }
 
-    // Валидация пароля
     if (!password) {
-      newErrors.password = "Введите пароль";
+      newErrors.password = t("Введите пароль");
       valid = false;
     } else if (password.length < 6) {
-      newErrors.password = "Пароль должен быть не менее 6 символов";
+      newErrors.password = t("Пароль должен быть не менее 6 символов");
       valid = false;
     }
 
@@ -40,12 +38,11 @@ export function LoginScreen() {
     return valid;
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = (e: FormEvent) => {
     e.preventDefault();
-    
-    // Если валидация прошла успешно — пускаем дальше
+
     if (validate()) {
-      console.log("Успешный вход:", { email, password });
+      console.log(t("Успешный вход:"), { email, password });
       navigate("/app");
     }
   };
@@ -57,26 +54,25 @@ export function LoginScreen() {
           <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-4">
             <Shield className="w-8 h-8 text-blue-700" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Вход</h1>
-          <p className="text-gray-600">Рады видеть вас снова!</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("Вход")}</h1>
+          <p className="text-gray-600">{t("Рады видеть вас снова!")}</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5" noValidate>
-          {/* Блок Email */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email или телефон
+              {t("Email или телефон")}
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                if (errors.email) setErrors({ ...errors, email: "" }); // Снимаем ошибку при наборе
+                if (errors.email) setErrors({ ...errors, email: "" });
               }}
               className={`w-full px-4 py-3 border rounded-xl transition-all focus:outline-none focus:ring-2 ${
-                errors.email 
-                  ? "border-red-500 focus:ring-red-200 bg-red-50" 
+                errors.email
+                  ? "border-red-500 focus:ring-red-200 bg-red-50"
                   : "border-gray-300 focus:ring-blue-700 focus:border-transparent"
               }`}
               placeholder="example@mail.com"
@@ -84,10 +80,9 @@ export function LoginScreen() {
             {errors.email && <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.email}</p>}
           </div>
 
-          {/* Блок Пароля */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Пароль
+              {t("Пароль")}
             </label>
             <div className="relative">
               <input
@@ -95,11 +90,11 @@ export function LoginScreen() {
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  if (errors.password) setErrors({ ...errors, password: "" }); // Снимаем ошибку при наборе
+                  if (errors.password) setErrors({ ...errors, password: "" });
                 }}
                 className={`w-full px-4 py-3 border rounded-xl transition-all focus:outline-none focus:ring-2 ${
-                  errors.password 
-                    ? "border-red-500 focus:ring-red-200 bg-red-50" 
+                  errors.password
+                    ? "border-red-500 focus:ring-red-200 bg-red-50"
                     : "border-gray-300 focus:ring-blue-700 focus:border-transparent"
                 }`}
                 placeholder="••••••••"
@@ -121,7 +116,7 @@ export function LoginScreen() {
 
           <div className="flex justify-end">
             <Link to="/forgot-password" className="text-sm text-blue-700 hover:underline">
-              Забыли пароль?
+              {t("Забыли пароль?")}
             </Link>
           </div>
 
@@ -129,7 +124,7 @@ export function LoginScreen() {
             type="submit"
             className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm active:scale-[0.98]"
           >
-            Войти
+            {t("Войти")}
           </button>
 
           <div className="relative my-6">
@@ -137,7 +132,7 @@ export function LoginScreen() {
               <div className="w-full border-t border-gray-300"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-white text-gray-500">или</span>
+              <span className="px-4 bg-white text-gray-500">{t("или")}</span>
             </div>
           </div>
 
@@ -152,15 +147,15 @@ export function LoginScreen() {
         </form>
 
         <div className="mt-8 text-center">
-          <span className="text-gray-600">Нет аккаунта? </span>
+          <span className="text-gray-600">{t("Нет аккаунта?")} </span>
           <Link to="/register" className="text-blue-700 font-semibold hover:underline">
-            Зарегистрироваться
+            {t("Зарегистрироваться")}
           </Link>
         </div>
 
         <div className="mt-8 mb-4 flex items-center justify-center gap-2 text-sm text-gray-500">
           <Shield className="w-4 h-4 text-blue-700" />
-          <span>Защищенный вход</span>
+          <span>{t("Защищенный вход")}</span>
         </div>
       </div>
     </div>

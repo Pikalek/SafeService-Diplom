@@ -2,12 +2,13 @@ import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { Shield, Search, Filter, CheckCheck } from "lucide-react";
 import { messages as initialMessages } from "../data/mockData";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from "./ui/dropdown-menu";
+import { useAppContext } from "../../context/AppContext";
 
 interface ChatMessage {
   id: string;
@@ -21,13 +22,15 @@ interface ChatMessage {
 
 export function MessagesScreen() {
   const navigate = useNavigate();
-  
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
+
   const [chatList, setChatList] = useState<ChatMessage[]>(() => {
     const saved = localStorage.getItem("app_messages_state");
     return saved ? JSON.parse(saved) : initialMessages;
   });
 
-  const [activeFilter, setActiveFilter] = useState<string>("all"); 
+  const [activeFilter, setActiveFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   useEffect(() => {
@@ -60,8 +63,8 @@ export function MessagesScreen() {
       {/* Header */}
       <div className="bg-white px-6 pt-12 pb-4 sticky top-0 z-10 border-b border-gray-100">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold text-gray-900">Сообщения</h1>
-          
+          <h1 className="text-2xl font-bold text-gray-900">{t("Сообщения")}</h1>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="p-2 bg-gray-50 rounded-full text-gray-500 hover:bg-gray-100 transition-all active:scale-90 outline-none">
@@ -70,14 +73,14 @@ export function MessagesScreen() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 p-2 shadow-xl border-gray-100 rounded-2xl bg-white z-50">
               <DropdownMenuItem onClick={() => setActiveFilter("all")} className="rounded-lg py-2 cursor-pointer focus:bg-gray-50 outline-none">
-                Все сообщения
+                {t("Все сообщения")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setActiveFilter("unread")} className="rounded-lg py-2 cursor-pointer focus:bg-gray-50 outline-none">
-                Только непрочитанные
+                {t("Только непрочитанные")}
               </DropdownMenuItem>
               <div className="h-px bg-gray-100 my-1" />
               <DropdownMenuItem onClick={markAllAsRead} className="rounded-lg py-2 text-blue-600 font-medium cursor-pointer focus:bg-blue-50 outline-none">
-                <CheckCheck className="mr-2 h-4 w-4" /> Прочитать все
+                <CheckCheck className="mr-2 h-4 w-4" /> {t("Прочитать все")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -87,7 +90,7 @@ export function MessagesScreen() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
-            placeholder="Поиск чатов..."
+            placeholder={t("Поиск чатов...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-gray-50 border-none rounded-2xl py-2.5 pl-10 pr-4 text-sm focus:ring-2 focus:ring-blue-500 transition-all outline-none"
@@ -95,11 +98,11 @@ export function MessagesScreen() {
         </div>
 
         <div className="flex gap-2">
-           <button onClick={() => setActiveFilter("all")} className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${activeFilter === "all" ? "bg-blue-700 text-white shadow-lg shadow-blue-200" : "bg-gray-100 text-gray-500"}`}>
-            Все
+          <button onClick={() => setActiveFilter("all")} className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${activeFilter === "all" ? "bg-blue-700 text-white shadow-lg shadow-blue-200" : "bg-gray-100 text-gray-500"}`}>
+            {t("Все")}
           </button>
           <button onClick={() => setActiveFilter("unread")} className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1 ${activeFilter === "unread" ? "bg-blue-700 text-white shadow-lg shadow-blue-200" : "bg-gray-100 text-gray-500"}`}>
-            Непрочитанные
+            {t("Непрочитанные")}
             {chatList.some((m: ChatMessage) => m.unread > 0) && (
               <span className={`w-1.5 h-1.5 rounded-full ${activeFilter === 'unread' ? 'bg-white' : 'bg-red-500'}`} />
             )}
@@ -107,10 +110,10 @@ export function MessagesScreen() {
         </div>
       </div>
 
-      {/* Список чатов */}
+      {/* Chat List */}
       <div className="flex-1">
         {filteredMessages.length === 0 ? (
-          <div className="text-center py-20 text-gray-400 text-sm">Чатов пока нет</div>
+          <div className="text-center py-20 text-gray-400 text-sm">{t("Чатов пока нет")}</div>
         ) : (
           filteredMessages.map((message: ChatMessage) => (
             <div key={message.id} onClick={() => openChat(message.id, message.orderId)} className="block bg-white hover:bg-gray-50 transition-all cursor-pointer border-b border-gray-50 active:bg-gray-100">
@@ -127,11 +130,11 @@ export function MessagesScreen() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between mb-0.5">
                     <h3 className="font-bold text-gray-900 truncate text-[15px]">{message.providerName}</h3>
-                    <span className="text-[11px] text-gray-400 font-medium">{message.timestamp}</span>
+                    <span className="text-[11px] text-gray-400 font-medium">{t(message.timestamp)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <p className={`text-[13px] truncate ${message.unread > 0 ? "text-gray-900 font-extrabold" : "text-gray-500"}`}>
-                      {message.lastMessage}
+                      {t(message.lastMessage)}
                     </p>
                     {message.unread === 0 && <CheckCheck className="w-4 h-4 text-blue-500 shrink-0" />}
                   </div>
@@ -142,11 +145,11 @@ export function MessagesScreen() {
         )}
       </div>
 
-      {/* Security Info в самом низу */}
+      {/* Security Info */}
       <div className="px-6 pb-28 pt-4 bg-white">
         <div className="flex items-center gap-2 text-[11px] font-medium text-green-600 bg-green-50 w-fit px-3 py-1.5 rounded-lg">
           <Shield className="w-3.5 h-3.5" />
-          <span>Все чаты защищены сквозным шифрованием</span>
+          <span>{t("Все чаты защищены сквозным шифрованием")}</span>
         </div>
       </div>
     </div>

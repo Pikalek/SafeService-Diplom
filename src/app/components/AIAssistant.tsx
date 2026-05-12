@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Sparkles, Search, Shield, CreditCard, AlertCircle, MessageCircle } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { useAppContext } from '../../context/AppContext';
 
 interface AIAssistantProps {
   isOpen: boolean;
@@ -9,13 +10,15 @@ interface AIAssistantProps {
 
 export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
   const navigate = useNavigate();
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
 
   const quickActions = [
     {
       id: 'find',
-      title: 'Найти исполнителя',
-      description: 'Помогу подобрать лучшего специалиста',
+      title: t('Найти исполнителя'),
+      description: t('Помогу подобрать лучшего специалиста'),
       icon: Search,
       color: 'bg-blue-100 text-blue-600',
       action: () => {
@@ -25,8 +28,8 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
     },
     {
       id: 'safety',
-      title: 'Проверить безопасность сделки',
-      description: 'Анализ надежности исполнителя',
+      title: t('Проверить безопасность сделки'),
+      description: t('Анализ надежности исполнителя'),
       icon: Shield,
       color: 'bg-green-100 text-green-600',
       action: () => {
@@ -36,8 +39,8 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
     },
     {
       id: 'payment',
-      title: 'Помощь с оплатой',
-      description: 'Безопасные способы расчета',
+      title: t('Помощь с оплатой'),
+      description: t('Безопасные способы расчета'),
       icon: CreditCard,
       color: 'bg-purple-100 text-purple-600',
       action: () => {
@@ -47,8 +50,8 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
     },
     {
       id: 'report',
-      title: 'Сообщить о проблеме',
-      description: 'Служба поддержки 24/7',
+      title: t('Сообщить о проблеме'),
+      description: t('Служба поддержки 24/7'),
       icon: AlertCircle,
       color: 'bg-red-100 text-red-600',
       action: () => {
@@ -77,7 +80,7 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
               <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
-              <h2 className="text-xl font-bold text-white">Помощник SafeService</h2>
+              <h2 className="text-xl font-bold text-white">{t('Помощник SafeService')}</h2>
             </div>
             <button
               onClick={onClose}
@@ -87,7 +90,7 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
             </button>
           </div>
           <p className="text-blue-100 text-sm">
-            Чем я могу вам помочь сегодня?
+            {t('Чем я могу вам помочь сегодня?')}
           </p>
         </div>
 
@@ -124,14 +127,14 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
           <div className="mt-6 pt-6 border-t">
             <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
               <MessageCircle className="w-4 h-4 text-gray-600" />
-              Популярные вопросы
+              {t('Популярные вопросы')}
             </h3>
             <div className="space-y-2">
               {[
-                'Как работает система безопасной оплаты?',
-                'Что делать, если работа выполнена некачественно?',
-                'Как повысить Trust Score исполнителя?',
-                'Можно ли отменить заказ?',
+                t('Как работает система безопасной оплаты?'),
+                t('Что делать, если работа выполнена некачественно?'),
+                t('Как повысить Trust Score исполнителя?'),
+                t('Можно ли отменить заказ?'),
               ].map((question, index) => (
                 <button
                   key={index}
@@ -148,9 +151,9 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
             <div className="flex items-start gap-3">
               <Sparkles className="w-5 h-5 text-purple-600 mt-0.5" />
               <div>
-                <h4 className="font-semibold text-gray-900 mb-1">AI-помощник</h4>
+                <h4 className="font-semibold text-gray-900 mb-1">{t('AI-помощник')}</h4>
                 <p className="text-sm text-gray-600">
-                  Я использую искусственный интеллект для анализа безопасности сделок и подбора лучших исполнителей для вас.
+                  {t('Я использую искусственный интеллект для анализа безопасности сделок и подбора лучших исполнителей для вас.')}
                 </p>
               </div>
             </div>

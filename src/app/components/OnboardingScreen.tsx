@@ -1,28 +1,31 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ShieldCheck, Lock, MessageSquareText } from "lucide-react";
-
-const slides = [
-  {
-    icon: ShieldCheck,
-    title: "Проверенные исполнители",
-    description: "Все мастера проходят тщательную проверку документов и подтверждение личности",
-  },
-  {
-    icon: Lock,
-    title: "Безопасная сделка",
-    description: "Деньги переводятся исполнителю только после выполнения работы",
-  },
-  {
-    icon: MessageSquareText,
-    title: "Защищенный чат",
-    description: "Все переписки защищены шифрованием для вашей безопасности",
-  },
-];
+import { useAppContext } from "../../context/AppContext";
 
 export function OnboardingScreen() {
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const [currentSlide, setCurrentSlide] = useState(0);
   const navigate = useNavigate();
+
+  const slides = [
+    {
+      icon: ShieldCheck,
+      title: t("Проверенные исполнители"),
+      description: t("Все мастера проходят тщательную проверку документов и подтверждение личности"),
+    },
+    {
+      icon: Lock,
+      title: t("Безопасная сделка"),
+      description: t("Деньги переводятся исполнителю только после выполнения работы"),
+    },
+    {
+      icon: MessageSquareText,
+      title: t("Защищенный чат"),
+      description: t("Все переписки защищены шифрованием для вашей безопасности"),
+    },
+  ];
 
   const handleNext = () => {
     if (currentSlide < slides.length - 1) {
@@ -72,14 +75,14 @@ export function OnboardingScreen() {
           onClick={handleNext}
           className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors"
         >
-          {currentSlide === slides.length - 1 ? "Начать" : "Далее"}
+          {currentSlide === slides.length - 1 ? t("Начать") : t("Далее")}
         </button>
 
         <button
           onClick={() => navigate("/login")}
           className="w-full text-gray-600 py-4 mt-3"
         >
-          Пропустить
+          {t("Пропустить")}
         </button>
       </div>
     </div>

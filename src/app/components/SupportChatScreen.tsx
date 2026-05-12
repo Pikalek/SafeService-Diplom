@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, Send, Bot, User, Sparkles } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 
 export function SupportChatScreen() {
   const navigate = useNavigate();
+  const { t } = useApp();
   const scrollRef = useRef<HTMLDivElement>(null);
+  
   const [messages, setMessages] = useState([
-    { id: 1, text: "Салем! Я — ИИ-ассистент поддержки. 👋 Опишите ваш вопрос, и я помогу вам разобраться с сервисом.", sender: 'bot' }
+    { id: 1, text: t("Салем! Я — ИИ-ассистент поддержки. 👋 Опишите ваш вопрос, и я помогу вам разобраться с сервисом."), sender: 'bot' }
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -29,12 +32,14 @@ export function SupportChatScreen() {
     
     // Имитация логики "умного" ответа
     setTimeout(() => {
-      let botResponse = "Я передал ваш запрос техническим специалистам. Обычно они отвечают в течение 5-10 минут. Могу я помочь чем-то еще?";
+      let botResponse = t("Я передал ваш запрос техническим специалистам. Обычно они отвечают в течение 5-10 минут. Могу я помочь чем-то еще?");
       
-      if (inputValue.toLowerCase().includes("заказ")) {
-        botResponse = "Чтобы проверить статус заказа, перейдите в раздел 'Мои заказы'. Там отображается текущий этап работы мастера.";
-      } else if (inputValue.toLowerCase().includes("оплат")) {
-        botResponse = "Все оплаты проходят через нашу безопасную систему. Мастер получит деньги только после того, как вы подтвердите выполнение.";
+      const lowerInput = inputValue.toLowerCase();
+      
+      if (lowerInput.includes("заказ") || lowerInput.includes("тапсырыс")) {
+        botResponse = t("Чтобы проверить статус заказа, перейдите в раздел 'Мои заказы'. Там отображается текущий этап работы мастера.");
+      } else if (lowerInput.includes("оплат") || lowerInput.includes("төлем")) {
+        botResponse = t("Все оплаты проходят через нашу безопасную систему. Мастер получит деньги только после того, как вы подтвердите выполнение.");
       }
 
       const botMsg = { id: Date.now() + 1, text: botResponse, sender: 'bot' };
@@ -62,10 +67,10 @@ export function SupportChatScreen() {
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-bold text-gray-900">Support Bot</span>
+              <span className="font-bold text-gray-900">{t("Служба поддержки")}</span>
               <Sparkles className="w-3 h-3 text-blue-500 fill-blue-500" />
             </div>
-            <div className="text-[10px] text-gray-500 uppercase tracking-wider font-bold">AI Assistant</div>
+            <div className="text-[10px] text-gray-500 uppercase tracking-wider font-bold">{t("ИИ Ассистент")}</div>
           </div>
         </div>
       </div>
@@ -104,7 +109,7 @@ export function SupportChatScreen() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Ваш вопрос..."
+            placeholder={t("Ваш вопрос...")}
             className="flex-1 bg-transparent border-none focus:outline-none text-sm py-2"
           />
           <button 

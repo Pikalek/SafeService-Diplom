@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Calendar, Clock, CheckCircle2, XCircle, Loader } from "lucide-react";
 import { orders } from "../data/mockData";
+import { useAppContext } from "../../context/AppContext";
 
 export function OrdersScreen() {
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const [activeTab, setActiveTab] = useState<"active" | "completed">("active");
 
   const activeOrders = orders.filter((order) =>
@@ -35,15 +38,15 @@ export function OrdersScreen() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "pending":
-        return "Ожидание";
+        return t("Ожидание");
       case "confirmed":
-        return "Подтверждён";
+        return t("Подтверждён");
       case "in-progress":
-        return "В работе";
+        return t("В работе");
       case "completed":
-        return "Завершён";
+        return t("Завершён");
       case "cancelled":
-        return "Отменён";
+        return t("Отменён");
       default:
         return status;
     }
@@ -67,7 +70,7 @@ export function OrdersScreen() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white px-6 pt-12 pb-6 border-b border-gray-200">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Мои заказы</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">{t("Мои заказы")}</h1>
 
         {/* Tabs */}
         <div className="flex gap-4">
@@ -79,7 +82,7 @@ export function OrdersScreen() {
                 : "text-gray-500"
             }`}
           >
-            Активные ({activeOrders.length})
+            {t("Активные")} ({activeOrders.length})
           </button>
           <button
             onClick={() => setActiveTab("completed")}
@@ -89,7 +92,7 @@ export function OrdersScreen() {
                 : "text-gray-500"
             }`}
           >
-            История ({completedOrders.length})
+            {t("История")} ({completedOrders.length})
           </button>
         </div>
       </div>
@@ -99,7 +102,7 @@ export function OrdersScreen() {
         {displayedOrders.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-gray-500">
-              {activeTab === "active" ? "Нет активных заказов" : "История заказов пуста"}
+              {activeTab === "active" ? t("Нет активных заказов") : t("История заказов пуста")}
             </p>
           </div>
         ) : (
@@ -114,14 +117,14 @@ export function OrdersScreen() {
                   alt={order.providerName}
                   className="w-16 h-16 rounded-xl object-cover"
                 />
-                
+
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between mb-1">
                     <div>
                       <h3 className="font-semibold text-gray-900">
                         {order.providerName}
                       </h3>
-                      <p className="text-sm text-gray-600">{order.service}</p>
+                      <p className="text-sm text-gray-600">{t(order.service)}</p>
                     </div>
                     <span
                       className={`text-xs px-2 py-1 rounded-full font-medium flex items-center gap-1 ${getStatusColor(
@@ -148,36 +151,36 @@ export function OrdersScreen() {
 
               <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
                 <span className="font-semibold text-gray-900">{order.price}</span>
-                
+
                 {order.status === "confirmed" && (
                   <div className="flex gap-2">
                     <Link
                       to={`/order-tracking/${order.id}`}
                       className="text-sm text-blue-700 font-semibold"
                     >
-                      Отследить
+                      {t("Отследить")}
                     </Link>
                     <Link
                       to={`/chat/${order.id}`}
                       className="text-sm text-blue-700 font-semibold"
                     >
-                      Написать
+                      {t("Написать")}
                     </Link>
                   </div>
                 )}
-                
+
                 {order.status === "in-progress" && (
                   <Link
                     to={`/order-tracking/${order.id}`}
                     className="text-sm text-blue-700 font-semibold"
                   >
-                    Отследить
+                    {t("Отследить")}
                   </Link>
                 )}
-                
+
                 {order.status === "completed" && (
                   <button className="text-sm text-blue-700 font-semibold">
-                    Оставить отзыв
+                    {t("Оставить отзыв")}
                   </button>
                 )}
               </div>

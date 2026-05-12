@@ -7,28 +7,28 @@ import {
   MessageCircle,
   Mail,
 } from 'lucide-react';
-
-const FAQS = [
-  {
-    question: 'Как заказать услугу?',
-    answer:
-      "Выберите нужную категорию на главном экране, найдите мастера и нажмите 'Заказать'. Обсудите детали в чате и подтвердите время визита.",
-  },
-  {
-    question: 'Как работает безопасная сделка?',
-    answer:
-      'Деньги резервируются на платформе и переводятся мастеру только после того, как вы подтвердите успешное выполнение работы в приложении.',
-  },
-  {
-    question: 'Что делать, если мастер не пришел?',
-    answer:
-      "Вы можете отменить заказ в разделе 'Мои заказы'. Зарезервированные средства мгновенно вернутся на ваш баланс.",
-  },
-];
+import { useAppContext } from '../../context/AppContext';
 
 export function HelpScreen() {
   const navigate = useNavigate();
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const faqs = [
+    {
+      question: t('Как заказать услугу?'),
+      answer: t("Выберите нужную категорию на главном экране, найдите мастера и нажмите 'Заказать'. Обсудите детали в чате и подтвердите время визита."),
+    },
+    {
+      question: t('Как работает безопасная сделка?'),
+      answer: t('Деньги резервируются на платформе и переводятся мастеру только после того, как вы подтвердите успешное выполнение работы в приложении.'),
+    },
+    {
+      question: t('Что делать, если мастер не пришел?'),
+      answer: t("Вы можете отменить заказ в разделе 'Мои заказы'. Зарезервированные средства мгновенно вернутся на ваш баланс."),
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
@@ -40,16 +40,16 @@ export function HelpScreen() {
         >
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
-        <h1 className="text-xl font-bold text-gray-900">Помощь</h1>
+        <h1 className="text-xl font-bold text-gray-900">{t('Помощь')}</h1>
       </div>
 
       <div className="p-6">
         {/* FAQ Section */}
         <h2 className="text-lg font-bold text-gray-900 mb-4">
-          Часто задаваемые вопросы
+          {t('Часто задаваемые вопросы')}
         </h2>
         <div className="space-y-3">
-          {FAQS.map((faq, index) => (
+          {faqs.map((faq, index) => (
             <div
               key={index}
               className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm"
@@ -78,12 +78,10 @@ export function HelpScreen() {
           ))}
         </div>
 
-        {/* Контакты поддержки */}
         <h2 className="text-lg font-bold text-gray-900 mt-8 mb-4">
-          Связаться с нами
+          {t('Связаться с нами')}
         </h2>
         <div className="grid grid-cols-2 gap-3">
-          {/* Кнопка Чата: теперь ведет на экран SupportChatScreen через роут /support-chat */}
           <button
             onClick={() => navigate('/support-chat')}
             className="flex flex-col items-center gap-2 p-4 bg-blue-50 rounded-2xl border border-blue-100 active:scale-95 transition-all shadow-sm shadow-blue-100/50"
@@ -92,29 +90,26 @@ export function HelpScreen() {
               <MessageCircle className="w-6 h-6 text-blue-600" />
             </div>
             <span className="text-sm font-bold text-blue-700">
-              Чат с поддержкой
+              {t('Чат с поддержкой')}
             </span>
           </button>
 
-          {/* Кнопка Email */}
           <a
-            href="mailto:support@diplom-app.kz?subject=Вопрос из приложения"
+            href={`mailto:support@diplom-app.kz?subject=${t('Вопрос из приложения')}`}
             className="flex flex-col items-center gap-2 p-4 bg-gray-50 rounded-2xl border border-gray-100 active:scale-95 transition-all text-center"
           >
             <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm mb-1">
               <Mail className="w-6 h-6 text-gray-600" />
             </div>
             <span className="text-sm font-bold text-gray-800">
-              Написать Email
+              {t('Написать Email')}
             </span>
           </a>
         </div>
 
-        {/* Инфо-плашка */}
         <div className="mt-8 p-4 bg-blue-600 rounded-2xl text-white shadow-lg shadow-blue-200">
           <p className="text-xs font-medium leading-relaxed opacity-90">
-            Наш ИИ-помощник работает 24/7 и готов ответить на технические
-            вопросы мгновенно.
+            {t('Наш ИИ-помощник работает 24/7 и готов ответить на технические вопросы мгновенно.')}
           </p>
         </div>
       </div>

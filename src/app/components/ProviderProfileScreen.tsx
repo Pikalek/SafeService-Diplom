@@ -10,14 +10,16 @@ import {
 } from "lucide-react";
 import { providers } from "../data/mockData";
 import { TrustScoreBadge } from "./TrustScoreBadge";
+import { useApp } from "../../context/AppContext"; // Импортируем контекст
 
 export function ProviderProfileScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t } = useApp(); // Подключаем функцию перевода
   const provider = providers.find((p) => p.id === id);
 
   if (!provider) {
-    return <div>Исполнитель не найден</div>;
+    return <div className="p-10 text-center font-bold">{t("Исполнитель не найден")}</div>;
   }
 
   return (
@@ -49,12 +51,12 @@ export function ProviderProfileScreen() {
             <h1 className="text-2xl font-bold text-gray-900 mb-1">
               {provider.name}
             </h1>
-            <p className="text-gray-600">{provider.category}</p>
+            <p className="text-gray-600">{t(provider.category)}</p>
           </div>
           {provider.verified && (
             <div className="flex items-center gap-1 text-blue-700 bg-blue-100 px-3 py-1.5 rounded-full">
               <CheckCircle2 className="w-4 h-4" />
-              <span className="text-sm font-semibold">Проверен</span>
+              <span className="text-sm font-semibold">{t("Проверен")}</span>
             </div>
           )}
         </div>
@@ -64,25 +66,25 @@ export function ProviderProfileScreen() {
           <div className="flex items-center gap-1">
             <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
             <span className="font-bold text-lg">{provider.rating}</span>
-            <span className="text-gray-600">({provider.reviewsCount} отзывов)</span>
+            <span className="text-gray-600">({provider.reviewsCount} {t("отзывов")})</span>
           </div>
           <div className="text-gray-600">
-            {provider.ordersCompleted} заказов
+            {provider.ordersCompleted} {t("заказов")}
           </div>
         </div>
 
         {/* Trust Badges */}
-        <div className="flex gap-3 mb-4">
+        <div className="flex flex-wrap gap-3 mb-4">
           {provider.documentsVerified && (
             <div className="flex items-center gap-1.5 text-xs text-green-600 bg-green-50 px-3 py-2 rounded-lg">
               <FileCheck className="w-4 h-4" />
-              <span>Документы проверены</span>
+              <span>{t("Документы проверены")}</span>
             </div>
           )}
           {provider.profileConfirmed && (
             <div className="flex items-center gap-1.5 text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-lg">
               <CheckCircle2 className="w-4 h-4" />
-              <span>Профиль подтвержден</span>
+              <span>{t("Профиль подтвержден")}</span>
             </div>
           )}
         </div>
@@ -90,7 +92,7 @@ export function ProviderProfileScreen() {
         {provider.guaranteedSafe && (
           <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 p-3 rounded-xl">
             <Shield className="w-5 h-5" />
-            <span className="font-semibold">Гарантия безопасной сделки</span>
+            <span className="font-semibold">{t("Гарантия безопасной сделки")}</span>
           </div>
         )}
       </div>
@@ -102,20 +104,20 @@ export function ProviderProfileScreen() {
 
       {/* Description */}
       <div className="px-6 py-6 bg-white mt-2">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">Описание</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-3">{t("Описание")}</h2>
         <p className="text-gray-700 leading-relaxed">{provider.description}</p>
       </div>
 
       {/* Services */}
       <div className="px-6 py-6 bg-white mt-2">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">Услуги</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-3">{t("Услуги")}</h2>
         <div className="flex flex-wrap gap-2">
           {provider.services.map((service, index) => (
             <div
               key={index}
               className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm"
             >
-              {service}
+              {t(service)}
             </div>
           ))}
         </div>
@@ -123,21 +125,20 @@ export function ProviderProfileScreen() {
 
       {/* Price */}
       <div className="px-6 py-6 bg-white mt-2">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Стоимость</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-2">{t("Стоимость")}</h2>
         <div className="text-2xl font-bold text-blue-700">{provider.price}</div>
       </div>
 
       {/* Reviews Preview */}
       <div className="px-6 py-6 bg-white mt-2 mb-24">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">Отзывы</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t("Отзывы")}</h2>
           <button className="text-sm text-blue-700 font-semibold">
-            Все отзывы
+            {t("Все отзывы")}
           </button>
         </div>
         
         <div className="space-y-4">
-          {/* Mock review */}
           <div className="border-b border-gray-100 pb-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex">
@@ -148,10 +149,10 @@ export function ProviderProfileScreen() {
                   />
                 ))}
               </div>
-              <span className="text-sm text-gray-600">5 дней назад</span>
+              <span className="text-sm text-gray-600">5 {t("дней назад")}</span>
             </div>
             <p className="text-gray-700">
-              Отличный мастер! Все сделал быстро и качественно. Рекомендую!
+              {t("Отличный мастер! Все сделал быстро и качественно. Рекомендую!")}
             </p>
             <p className="text-sm text-gray-500 mt-2">Александр К.</p>
           </div>
@@ -164,7 +165,7 @@ export function ProviderProfileScreen() {
           to={`/order/${provider.id}`}
           className="block w-full bg-blue-700 text-white py-4 rounded-xl font-semibold text-center hover:bg-blue-800 transition-colors shadow-sm"
         >
-          Заказать услугу
+          {t("Заказать услугу")}
         </Link>
       </div>
     </div>

@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { useParams, useNavigate } from "react-router";
 import { ArrowLeft, CreditCard, Shield, Lock, CheckCircle2 } from "lucide-react";
 import { orders } from "../data/mockData";
+import { useAppContext } from "../../context/AppContext";
 
 export function PaymentScreen() {
   const { orderId } = useParams();
   const navigate = useNavigate();
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const order = orders.find((o) => o.id === orderId);
 
   const [cardData, setCardData] = useState({
@@ -16,12 +19,11 @@ export function PaymentScreen() {
   });
 
   if (!order) {
-    return <div>Заказ не найден</div>;
+    return <div>{t("Заказ не найден")}</div>;
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    // Mock payment
     navigate("/app/orders");
   };
 
@@ -39,10 +41,10 @@ export function PaymentScreen() {
         <button onClick={() => navigate(-1)} className="mb-4">
           <ArrowLeft className="w-6 h-6 text-white" />
         </button>
-        <h1 className="text-2xl font-bold text-white mb-2">Оплата</h1>
+        <h1 className="text-2xl font-bold text-white mb-2">{t("Оплата")}</h1>
         <div className="flex items-center gap-2 text-sm text-blue-100">
           <Shield className="w-4 h-4" />
-          <span>Безопасная сделка</span>
+          <span>{t("Безопасная сделка")}</span>
         </div>
       </div>
 
@@ -54,13 +56,12 @@ export function PaymentScreen() {
               <Shield className="w-6 h-6 text-green-600" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-gray-900">Защита платежа</h3>
-              <p className="text-sm text-gray-600">Деньги в безопасности</p>
+              <h3 className="font-semibold text-gray-900">{t("Защита платежа")}</h3>
+              <p className="text-sm text-gray-600">{t("Деньги в безопасности")}</p>
             </div>
           </div>
           <p className="text-sm text-gray-700 leading-relaxed">
-            Средства будут заморожены и переведены исполнителю только после выполнения
-            работы и вашего подтверждения.
+            {t("Средства будут заморожены и переведены исполнителю только после выполнения работы и вашего подтверждения.")}
           </p>
         </div>
       </div>
@@ -68,8 +69,8 @@ export function PaymentScreen() {
       {/* Order Summary */}
       <div className="px-6 pb-6">
         <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <h3 className="font-semibold text-gray-900 mb-4">Детали заказа</h3>
-          
+          <h3 className="font-semibold text-gray-900 mb-4">{t("Детали заказа")}</h3>
+
           <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100">
             <img
               src={order.providerPhoto}
@@ -78,22 +79,22 @@ export function PaymentScreen() {
             />
             <div>
               <div className="font-semibold text-gray-900">{order.providerName}</div>
-              <div className="text-sm text-gray-600">{order.service}</div>
+              <div className="text-sm text-gray-600">{t(order.service)}</div>
             </div>
           </div>
 
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Стоимость услуги</span>
+              <span className="text-gray-600">{t("Стоимость услуги")}</span>
               <span className="font-semibold text-gray-900">{order.price}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Комиссия сервиса</span>
+              <span className="text-gray-600">{t("Комиссия сервиса")}</span>
               <span className="font-semibold text-gray-900">0 ₸</span>
             </div>
             <div className="pt-2 border-t border-gray-100">
               <div className="flex justify-between">
-                <span className="font-semibold text-gray-900">Итого</span>
+                <span className="font-semibold text-gray-900">{t("Итого")}</span>
                 <span className="text-xl font-bold text-blue-700">{order.price}</span>
               </div>
             </div>
@@ -106,13 +107,13 @@ export function PaymentScreen() {
         <div className="bg-white rounded-2xl p-4 shadow-sm">
           <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <CreditCard className="w-5 h-5" />
-            Данные карты
+            {t("Данные карты")}
           </h3>
 
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Номер карты
+                {t("Номер карты")}
               </label>
               <input
                 type="text"
@@ -131,7 +132,7 @@ export function PaymentScreen() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Имя владельца
+                {t("Имя владельца")}
               </label>
               <input
                 type="text"
@@ -148,7 +149,7 @@ export function PaymentScreen() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Срок действия
+                  {t("Срок действия")}
                 </label>
                 <input
                   type="text"
@@ -191,7 +192,7 @@ export function PaymentScreen() {
 
           <div className="mt-4 flex items-center gap-2 text-xs text-gray-600">
             <Lock className="w-4 h-4" />
-            <span>Ваши данные защищены и не передаются третьим лицам</span>
+            <span>{t("Ваши данные защищены и не передаются третьим лицам")}</span>
           </div>
         </div>
       </form>
@@ -203,7 +204,7 @@ export function PaymentScreen() {
           className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm flex items-center justify-center gap-2"
         >
           <CheckCircle2 className="w-5 h-5" />
-          Подтвердить оплату
+          {t("Подтвердить оплату")}
         </button>
       </div>
     </div>

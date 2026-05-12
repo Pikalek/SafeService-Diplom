@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react"; // Добавили useEffect
+import { useState, useEffect, type MouseEvent } from "react";
 import { Link } from "react-router";
-import { Search, Star, CheckCircle2, Shield, Map, Heart } from "lucide-react"; // Добавили Heart
+import { Search, Star, Shield, Map, Heart } from "lucide-react";
 import { categories, providers } from "../data/mockData";
-import { useApp } from "../../context/AppContext";
+import { useAppContext } from "../../context/AppContext";
 
 const iconComponents: Record<string, any> = {
   Wrench: () => "🔧",
@@ -14,11 +14,11 @@ const iconComponents: Record<string, any> = {
 };
 
 export function HomeScreen() {
-  const { t, isDark } = useApp();
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  // --- ЛОГИКА ИЗБРАННОГО ---
   const [favorites, setFavorites] = useState<string[]>(() => {
     const saved = localStorage.getItem("favorites");
     return saved ? JSON.parse(saved) : ["1", "2", "3"];
@@ -28,16 +28,15 @@ export function HomeScreen() {
     localStorage.setItem("favorites", JSON.stringify(favorites));
   }, [favorites]);
 
-  const toggleFavorite = (e: React.MouseEvent, id: string) => {
-    e.preventDefault(); // Чтобы при клике на сердечко не переходило в профиль
-    setFavorites(prev => 
+  const toggleFavorite = (e: MouseEvent, id: string) => {
+    e.preventDefault();
+    setFavorites(prev =>
       prev.includes(id) ? prev.filter(favId => favId !== id) : [...prev, id]
     );
   };
-  // -------------------------
 
   const filteredProviders = providers.filter((provider) => {
-    const matchesSearch = 
+    const matchesSearch =
       provider.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       provider.category.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = !selectedCategory || provider.category === selectedCategory;
@@ -46,7 +45,6 @@ export function HomeScreen() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pb-20">
-      
       {/* Header */}
       <div className="bg-blue-700 dark:bg-blue-900 px-6 pt-12 pb-6 rounded-b-3xl shadow-lg">
         <div className="flex items-center justify-between mb-6">
@@ -58,14 +56,14 @@ export function HomeScreen() {
             <Map className="w-5 h-5 text-white" />
           </Link>
         </div>
-        
+
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.search} 
+            placeholder={t("Поиск услуг...")}
             className="w-full pl-12 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
           />
         </div>
@@ -73,12 +71,12 @@ export function HomeScreen() {
 
       {/* Categories */}
       <div className="px-6 py-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{t.categories}</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{t("Категории")}</h2>
         <div className="grid grid-cols-3 gap-3">
           {categories.map((category) => {
             const Icon = iconComponents[category.icon];
             const isSelected = selectedCategory === category.name;
-            
+
             return (
               <button
                 key={category.id}
@@ -90,7 +88,7 @@ export function HomeScreen() {
                 }`}
               >
                 <div className="text-2xl mb-2">{Icon()}</div>
-                <p className="text-xs font-medium">{category.name}</p>
+                <p className="text-xs font-medium">{t(category.name)}</p>
               </button>
             );
           })}
@@ -101,14 +99,14 @@ export function HomeScreen() {
       <div className="px-6 pb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {selectedCategory ? selectedCategory : "Популярные"}
+            {selectedCategory ? t(selectedCategory) : t("Популярные")}
           </h2>
           {selectedCategory && (
             <button
               onClick={() => setSelectedCategory(null)}
               className="text-sm text-blue-700 dark:text-blue-400"
             >
-              Сбросить
+              {t("Сбросить")}
             </button>
           )}
         </div>
@@ -126,43 +124,42 @@ export function HomeScreen() {
                   alt={provider.name}
                   className="w-20 h-20 rounded-xl object-cover"
                 />
-                
+
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between mb-1">
                     <h3 className="font-semibold text-gray-900 dark:text-white truncate pr-6">
                       {provider.name}
                     </h3>
-                    
-                    {/* КНОПКА СЕРДЕЧКО */}
-                    <button 
+
+                    <button
                       onClick={(e) => toggleFavorite(e, provider.id)}
                       className="absolute top-4 right-4 p-1 z-10 transition-transform active:scale-125"
                     >
-                      <Heart 
+                      <Heart
                         className={`w-5 h-5 transition-colors ${
-                          favorites.includes(provider.id) 
-                            ? "fill-red-500 text-red-500" 
+                          favorites.includes(provider.id)
+                            ? "fill-red-500 text-red-500"
                             : "text-gray-300 dark:text-gray-600"
-                        }`} 
+                        }`}
                       />
                     </button>
                   </div>
-                  
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{provider.category}</p>
-                  
+
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t(provider.category)}</p>
+
                   <div className="flex items-center gap-3 text-sm">
                     <div className="flex items-center gap-1">
                       <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                       <span className="font-semibold dark:text-gray-200">{provider.rating}</span>
                     </div>
                     <span className="text-gray-500">
-                      {provider.ordersCompleted} заказов
+                      {provider.ordersCompleted} {t("заказов")}
                     </span>
                   </div>
-                  
+
                   <div className="mt-2 flex items-center justify-between">
                     <span className="text-blue-700 dark:text-blue-400 font-bold">
-                      {provider.price} ₸
+                      {provider.price}
                     </span>
                     <div className="flex items-center gap-1">
                       <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" />

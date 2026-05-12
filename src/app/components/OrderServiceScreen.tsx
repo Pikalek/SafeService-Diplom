@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent, type MouseEvent } from "react";
 import { useParams, useNavigate } from "react-router";
 import { ArrowLeft, Calendar, Clock, Image, X } from "lucide-react";
 import { providers } from "../data/mockData";
+import { useAppContext } from "../../context/AppContext";
 
 export function OrderServiceScreen() {
   const { providerId } = useParams();
   const navigate = useNavigate();
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const provider = providers.find((p) => p.id === providerId);
 
   const [formData, setFormData] = useState({
@@ -16,13 +19,12 @@ export function OrderServiceScreen() {
   const [images, setImages] = useState<string[]>([]);
 
   if (!provider) {
-    return <div>Исполнитель не найден</div>;
+    return <div>{t("Исполнитель не найден")}</div>;
   }
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
-      // Mock image upload
       const newImages = Array.from(files).map(() => "https://via.placeholder.com/150");
       setImages([...images, ...newImages]);
     }
@@ -32,10 +34,9 @@ export function OrderServiceScreen() {
     setImages(images.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    // Create mock order and redirect to SafeDeal screen
-    const mockOrderId = "1"; // In real app, this would be generated
+    const mockOrderId = "1";
     navigate(`/safe-deal/${mockOrderId}`);
   };
 
@@ -49,7 +50,7 @@ export function OrderServiceScreen() {
         >
           <ArrowLeft className="w-6 h-6 text-gray-700" />
         </button>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Заказ услуги</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t("Заказ услуги")}</h1>
         <div className="flex items-center gap-3">
           <img
             src={provider.photo}
@@ -58,7 +59,7 @@ export function OrderServiceScreen() {
           />
           <div>
             <div className="font-semibold text-gray-900">{provider.name}</div>
-            <div className="text-sm text-gray-600">{provider.category}</div>
+            <div className="text-sm text-gray-600">{t(provider.category)}</div>
           </div>
         </div>
       </div>
@@ -68,7 +69,7 @@ export function OrderServiceScreen() {
         {/* Date */}
         <div>
           <label className="block text-sm font-semibold text-gray-900 mb-2">
-            Выберите дату
+            {t("Выберите дату")}
           </label>
           <div className="relative">
             <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -85,7 +86,7 @@ export function OrderServiceScreen() {
         {/* Time */}
         <div>
           <label className="block text-sm font-semibold text-gray-900 mb-2">
-            Выберите время
+            {t("Выберите время")}
           </label>
           <div className="relative">
             <Clock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -102,14 +103,14 @@ export function OrderServiceScreen() {
         {/* Description */}
         <div>
           <label className="block text-sm font-semibold text-gray-900 mb-2">
-            Описание задачи
+            {t("Описание задачи")}
           </label>
           <textarea
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             rows={4}
             className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent resize-none"
-            placeholder="Опишите подробно, что нужно сделать..."
+            placeholder={t("Опишите подробно, что нужно сделать...")}
             required
           />
         </div>
@@ -117,9 +118,9 @@ export function OrderServiceScreen() {
         {/* Images */}
         <div>
           <label className="block text-sm font-semibold text-gray-900 mb-2">
-            Прикрепить фото (необязательно)
+            {t("Прикрепить фото (необязательно)")}
           </label>
-          
+
           {images.length > 0 && (
             <div className="grid grid-cols-3 gap-3 mb-3">
               {images.map((image, index) => (
@@ -143,7 +144,7 @@ export function OrderServiceScreen() {
 
           <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
             <Image className="w-8 h-8 text-gray-400 mb-2" />
-            <span className="text-sm text-gray-600">Нажмите для загрузки</span>
+            <span className="text-sm text-gray-600">{t("Нажмите для загрузки")}</span>
             <input
               type="file"
               multiple
@@ -157,11 +158,11 @@ export function OrderServiceScreen() {
         {/* Price Estimate */}
         <div className="bg-blue-50 p-4 rounded-xl">
           <div className="flex items-center justify-between">
-            <span className="text-gray-700">Примерная стоимость</span>
+            <span className="text-gray-700">{t("Примерная стоимость")}</span>
             <span className="text-xl font-bold text-blue-700">{provider.price}</span>
           </div>
           <p className="text-xs text-gray-600 mt-2">
-            Точная стоимость будет согласована с исполнителем
+            {t("Точная стоимость будет согласована с исполнителем")}
           </p>
         </div>
       </form>
@@ -172,7 +173,7 @@ export function OrderServiceScreen() {
           onClick={handleSubmit}
           className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm"
         >
-          Отправить заказ
+          {t("Отправить заказ")}
         </button>
       </div>
     </div>

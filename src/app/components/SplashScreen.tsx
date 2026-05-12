@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { Shield } from "lucide-react";
+import { useAppContext } from "../../context/AppContext"; // Импортируем хук
 
 export function SplashScreen() {
   const navigate = useNavigate();
+  const { t } = useAppContext(); // Достаем функцию перевода
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -24,8 +26,9 @@ export function SplashScreen() {
         
         <h1 className="text-4xl font-bold text-white mb-3">SafeService</h1>
         
+        {/* Теперь текст будет переводиться сразу при старте */}
         <p className="text-blue-100 text-lg">
-          Безопасные услуги рядом
+          {t('Безопасные услуги рядом')}
         </p>
       </div>
     </div>

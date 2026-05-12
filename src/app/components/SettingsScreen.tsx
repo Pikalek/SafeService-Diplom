@@ -8,28 +8,31 @@ import {
   Eye,
   ChevronRight,
 } from "lucide-react";
+import { useAppContext } from "../../context/AppContext";
 
 export function SettingsScreen() {
   const navigate = useNavigate();
-  const [language, setLanguage] = useState<"ru" | "kk">("ru");
+  
+  const { lang, setLang, t } = useAppContext(); 
+
   const [notifications, setNotifications] = useState({
     orders: true,
     messages: true,
     promotions: false,
   });
 
-  // Состояние для открытия юридических документов
   const [showLegal, setShowLegal] = useState<{ title: string; content: string } | null>(null);
 
-  // Тексты документов
+  // Исправлено: Каждое предложение теперь оборачивается в t() отдельно,
+  // чтобы функция перевода могла найти соответствие в словаре.
   const legalTexts = {
     terms: {
-      title: "Условия использования",
-      content: "1. Общие положения\nИспользуя SafeService, вы соглашаетесь с данными правилами.\n\n2. Регистрация\nВы обязуетесь предоставлять достоверную информацию при создании профиля.\n\n3. Безопасность\nСервис обеспечивает защиту транзакций, но пользователь несет ответственность за сохранность пароля.\n\n4. Оплата\nВсе платежи проходят через защищенный шлюз. Возврат средств осуществляется согласно регламенту сервиса."
+      title: t("Условия использования"),
+      content: `${t("1. Общие положения")}\n${t("Используя SafeService, вы соглашаетесь с данными правилами.")}\n\n${t("2. Регистрация")}\n${t("Вы обязуетесь предоставлять достоверную информацию при создании профиля.")}\n\n${t("3. Безопасность")}\n${t("Сервис обеспечивает защиту транзакций, но пользователь несет ответственность за сохранность пароля.")}\n\n${t("4. Оплата")}\n${t("Все платежи проходят через защищенный шлюз. Возврат средств осуществляется согласно регламенту сервиса.")}`
     },
     privacy: {
-      title: "Политика конфиденциальности",
-      content: "1. Сбор данных\nМы собираем только те данные, которые необходимы для работы сервиса (имя, телефон).\n\n2. Использование\nВаши данные используются для связи с исполнителями и обработки заказов.\n\n3. Передача третьим лицам\nМы не передаем ваши личные данные рекламным компаниям.\n\n4. Хранение\nДанные хранятся в зашифрованном виде на защищенных серверах."
+      title: t("Политика конфиденциальности"),
+      content: `${t("1. Сбор данных")}\n${t("Мы собираем только те данные, которые необходимы для работы сервиса (имя, телефон).")}\n\n${t("2. Использование")}\n${t("Ваши данные используются для связи с исполнителями и обработки заказов.")}\n\n${t("3. Передача третьим лицам")}\n${t("Мы не передаем ваши личные данные рекламным компаниям.")}\n\n${t("4. Хранение")}\n${t("Данные хранятся в зашифрованном виде на защищенных серверах.")}`
     }
   };
 
@@ -40,13 +43,13 @@ export function SettingsScreen() {
         <button onClick={() => navigate(-1)} className="mb-4">
           <ArrowLeft className="w-6 h-6 text-gray-700" />
         </button>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Настройки</h1>
-        <p className="text-gray-600">Управление приложением</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('Настройки')}</h1>
+        <p className="text-gray-600">{t('Управление приложением')}</p>
       </div>
 
       {/* Language */}
       <div className="px-6 py-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Основные</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('Основные')}</h2>
         <div className="bg-white rounded-2xl shadow-sm">
           <div className="p-4">
             <div className="flex items-center gap-4">
@@ -54,12 +57,12 @@ export function SettingsScreen() {
                 <Globe className="w-6 h-6 text-blue-700" />
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-gray-900 mb-2">Язык интерфейса</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">{t('Язык интерфейса')}</h3>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => setLanguage("ru")}
+                    onClick={() => setLang("ru")}
                     className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                      language === "ru"
+                      lang === "ru"
                         ? "bg-blue-700 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                     }`}
@@ -67,9 +70,9 @@ export function SettingsScreen() {
                     Русский
                   </button>
                   <button
-                    onClick={() => setLanguage("kk")}
+                    onClick={() => setLang("kk")}
                     className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                      language === "kk"
+                      lang === "kk"
                         ? "bg-blue-700 text-white"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                     }`}
@@ -85,7 +88,7 @@ export function SettingsScreen() {
 
       {/* Notifications */}
       <div className="px-6 pb-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Уведомления</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('Уведомления')}</h2>
         <div className="bg-white rounded-2xl shadow-sm divide-y divide-gray-100">
           <div className="p-4">
             <div className="flex items-center justify-between">
@@ -94,8 +97,8 @@ export function SettingsScreen() {
                   <Bell className="w-6 h-6 text-green-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">О заказах</h3>
-                  <p className="text-sm text-gray-600">Статус выполнения</p>
+                  <h3 className="font-semibold text-gray-900">{t('О заказах')}</h3>
+                  <p className="text-sm text-gray-600">{t('Статус выполнения')}</p>
                 </div>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -119,8 +122,8 @@ export function SettingsScreen() {
                   <Bell className="w-6 h-6 text-blue-700" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">Сообщения</h3>
-                  <p className="text-sm text-gray-600">Новые чаты</p>
+                  <h3 className="font-semibold text-gray-900">{t('Сообщения')}</h3>
+                  <p className="text-sm text-gray-600">{t('Новые чаты')}</p>
                 </div>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -141,11 +144,11 @@ export function SettingsScreen() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                  < Bell className="w-6 h-6 text-purple-700" />
+                  <Bell className="w-6 h-6 text-purple-700" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">Акции</h3>
-                  <p className="text-sm text-gray-600">Специальные предложения</p>
+                  <h3 className="font-semibold text-gray-900">{t('Акции')}</h3>
+                  <p className="text-sm text-gray-600">{t('Специальные предложения')}</p>
                 </div>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -170,7 +173,7 @@ export function SettingsScreen() {
       {/* Privacy & Security */}
       <div className="px-6 pb-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          Конфиденциальность и безопасность
+          {t('Конфиденциальность и безопасность')}
         </h2>
         <div className="bg-white rounded-2xl shadow-sm divide-y divide-gray-100">
           <button 
@@ -182,8 +185,8 @@ export function SettingsScreen() {
                 <Lock className="w-6 h-6 text-blue-700" />
               </div>
               <div className="text-left">
-                <h3 className="font-semibold text-gray-900">Конфиденциальность</h3>
-                <p className="text-sm text-gray-600">Управление данными</p>
+                <h3 className="font-semibold text-gray-900">{t('Конфиденциальность')}</h3>
+                <p className="text-sm text-gray-600">{t('Управление данными')}</p>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-gray-400" />
@@ -198,8 +201,8 @@ export function SettingsScreen() {
                 <Eye className="w-6 h-6 text-gray-700" />
               </div>
               <div className="text-left">
-                <h3 className="font-semibold text-gray-900">Видимость профиля</h3>
-                <p className="text-sm text-gray-600">Кто видит ваши данные</p>
+                <h3 className="font-semibold text-gray-900">{t('Видимость профиля')}</h3>
+                <p className="text-sm text-gray-600">{t('Кто видит ваши данные')}</p>
               </div>
             </div>
             <ChevronRight className="w-5 h-5 text-gray-400" />
@@ -211,20 +214,20 @@ export function SettingsScreen() {
       <div className="px-6 pb-6">
         <div className="bg-white rounded-2xl shadow-sm p-4 text-center">
           <p className="text-sm text-gray-600 mb-1">SafeService</p>
-          <p className="text-xs text-gray-500">Версия 1.0.0</p>
+          <p className="text-xs text-gray-500">{t('Версия')} 1.0.0</p>
           <div className="mt-3 flex justify-center gap-4 text-sm">
             <button 
               onClick={() => setShowLegal(legalTexts.terms)}
               className="text-blue-700 hover:underline"
             >
-              Условия использования
+              {t('Условия использования')}
             </button>
             <span className="text-gray-300">|</span>
             <button 
               onClick={() => setShowLegal(legalTexts.privacy)}
               className="text-blue-700 hover:underline"
             >
-              Политика конфиденциальности
+              {t('Политика конфиденциальности')}
             </button>
           </div>
         </div>
@@ -253,7 +256,7 @@ export function SettingsScreen() {
               onClick={() => setShowLegal(null)}
               className="w-full py-4 bg-blue-700 text-white rounded-2xl font-bold shadow-lg shadow-blue-200"
             >
-              Принять и закрыть
+              {t('Принять и закрыть')}
             </button>
           </div>
         </div>

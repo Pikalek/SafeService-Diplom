@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { YMaps, Map, Placemark } from '@pbe/react-yandex-maps';
 import { providers } from '../data/mockData';
+import { useApp } from '../../context/AppContext'; // Импортируем контекст
 
 interface Provider {
   id: string;
@@ -26,6 +27,7 @@ interface Provider {
 
 export function ProvidersMapScreen() {
   const navigate = useNavigate();
+  const { t } = useApp(); // Подключаем функцию перевода
   const mapRef = useRef<any>(null);
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -33,11 +35,9 @@ export function ProvidersMapScreen() {
 
   const almatyCenter = [43.238949, 76.889709];
 
-  // 1. Фиксируем координаты мастеров, чтобы они не менялись при клике
   const providersWithCoords = useMemo(() => {
     return (providers as Provider[]).map((p, index) => ({
       ...p,
-      // Генерируем стабильные координаты один раз
       coords: [
         almatyCenter[0] + (Math.sin(index) * 0.02), 
         almatyCenter[1] + (Math.cos(index) * 0.02)
@@ -45,7 +45,6 @@ export function ProvidersMapScreen() {
     }));
   }, []);
 
-  // 2. Фильтруем уже тех, у кого есть координаты
   const filteredProviders = useMemo(() => {
     return providersWithCoords.filter(p => {
       const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -76,7 +75,7 @@ export function ProvidersMapScreen() {
             <button onClick={() => navigate(-1)} className="p-1 active:scale-90 transition-all">
               <ArrowLeft className="w-6 h-6" />
             </button>
-            <h1 className="text-xl font-bold tracking-tight text-white">Мастера Алматы</h1>
+            <h1 className="text-xl font-bold tracking-tight text-white">{t("Мастера Алматы")}</h1>
           </div>
           <button 
             onClick={() => setOnlyVerified(!onlyVerified)}
@@ -92,7 +91,7 @@ export function ProvidersMapScreen() {
             type="text" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Поиск мастера или услуги..."
+            placeholder={t("Поиск мастера или услуги...")}
             className="w-full bg-blue-500/30 border border-blue-400/30 rounded-2xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-blue-200 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all"
           />
         </div>
@@ -117,7 +116,7 @@ export function ProvidersMapScreen() {
               <Placemark
                 key={p.id}
                 geometry={p.coords}
-                onClick={() => setSelectedProviderId(p.id)} // Исправлено на ID
+                onClick={() => setSelectedProviderId(p.id)}
                 options={{
                   preset: p.verified ? 'islands#blueEducationIcon' : 'islands#blueHomeIcon',
                   iconColor: selectedProviderId === p.id ? '#1e3a8a' : '#3b82f6'
@@ -160,7 +159,7 @@ export function ProvidersMapScreen() {
                     <span className="text-xs font-bold text-yellow-700">{selectedProviderData.rating}</span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-500">{selectedProviderData.category}</p>
+                <p className="text-sm text-gray-500">{t(selectedProviderData.category)}</p>
                 <div className="flex items-center gap-2 text-[10px] font-bold text-blue-600 uppercase mt-1">
                   <MapPin className="w-3 h-3" />
                   <span>{selectedProviderData.distance}</span>
@@ -173,20 +172,20 @@ export function ProvidersMapScreen() {
                 onClick={() => navigate(`/provider/${selectedProviderData.id}`)} 
                 className="py-3.5 bg-gray-100 text-gray-900 rounded-2xl font-bold text-sm"
               >
-                Профиль
+                {t("Профиль")}
               </button>
               <button 
                 onClick={() => navigate(`/order/${selectedProviderId}`)} 
                 className="py-3.5 bg-blue-600 text-white rounded-2xl font-bold text-sm shadow-lg shadow-blue-200"
               >
-                Заказать
+                {t("Заказать")}
               </button>
             </div>
           </div>
         ) : (
           <div className="px-6 pb-12 text-center">
-            <p className="text-sm font-bold text-gray-900">Мастера Алматы</p>
-            <p className="text-xs text-gray-500 mt-1">Выберите метку на карте</p>
+            <p className="text-sm font-bold text-gray-900">{t("Мастера Алматы")}</p>
+            <p className="text-xs text-gray-500 mt-1">{t("Выберите метку на карте")}</p>
           </div>
         )}
       </div>

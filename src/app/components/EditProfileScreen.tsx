@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, Camera, Check, Briefcase, User, Shield, FileText } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useAppContext } from '../../context/AppContext';
 
 export function EditProfileScreen() {
   const navigate = useNavigate();
-  const { user, setUser } = useApp();
+  const { user, setUser, lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
 
-  // Добавили phone в состояние формы
   const [formData, setFormData] = useState({
     name: user?.name || '',
-    phone: user?.phone || '', 
+    phone: user?.phone || '',
     bio: user?.bio || '',
     skills: user?.skills || '',
     category: user?.category || 'Клининг',
@@ -18,18 +18,17 @@ export function EditProfileScreen() {
   });
 
   const handleSave = () => {
-    // Статус провайдера активен, если заполнены ключевые поля
     const isProvider = formData.category !== '' && formData.price !== '';
-    
-    const updatedUser = { 
-      ...user, 
-      ...formData, 
-      isProvider 
+
+    const updatedUser = {
+      ...user,
+      ...formData,
+      isProvider
     };
 
     setUser(updatedUser);
     localStorage.setItem('user_data', JSON.stringify(updatedUser));
-    alert('Профиль успешно обновлен!');
+    alert(t('Профиль успешно обновлен!'));
     navigate(-1);
   };
 
@@ -40,14 +39,13 @@ export function EditProfileScreen() {
         <button onClick={() => navigate(-1)} className="p-2 -ml-2 active:opacity-50 transition-opacity">
           <ArrowLeft />
         </button>
-        <h1 className="text-xl font-bold">Редактирование</h1>
+        <h1 className="text-xl font-bold">{t('Редактирование')}</h1>
         <button onClick={handleSave} className="p-2 -mr-2 text-blue-700 active:scale-90 transition-transform">
           <Check size={28} />
         </button>
       </div>
 
       <div className="p-6 space-y-8">
-        {/* Аватар */}
         <div className="flex flex-col items-center">
           <div className="relative">
             <div className="w-24 h-24 bg-gray-200 rounded-full border-4 border-white shadow-sm overflow-hidden">
@@ -59,27 +57,24 @@ export function EditProfileScreen() {
           </div>
         </div>
 
-        {/* Личная информация */}
         <section>
           <div className="flex items-center gap-2 mb-4 text-gray-500 uppercase text-xs font-bold tracking-wider">
-            <User size={14} /> <span>Личные данные</span>
+            <User size={14} /> <span>{t('Личные данные')}</span>
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-sm space-y-4 border border-gray-100">
-            {/* Имя */}
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase">Имя пользователя</label>
+              <label className="text-[10px] font-bold text-gray-400 uppercase">{t('Имя пользователя')}</label>
               <input
                 type="text"
-                placeholder="Ваше имя"
+                placeholder={t('Ваше имя')}
                 className="w-full border-b border-gray-100 py-2 outline-none focus:border-blue-700 transition-colors"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               />
             </div>
 
-            {/* ТЕЛЕФОН (Добавлено) */}
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase">Номер телефона</label>
+              <label className="text-[10px] font-bold text-gray-400 uppercase">{t('Номер телефона')}</label>
               <input
                 type="tel"
                 placeholder="+7 (777) 000-00-00"
@@ -91,10 +86,9 @@ export function EditProfileScreen() {
           </div>
         </section>
 
-        {/* Верификация */}
         <section>
           <div className="flex items-center gap-2 mb-4 text-gray-500 uppercase text-xs font-bold tracking-wider">
-            <Shield size={14} /> <span>Верификация</span>
+            <Shield size={14} /> <span>{t('Верификация')}</span>
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
             <div className="flex items-center justify-between">
@@ -103,55 +97,54 @@ export function EditProfileScreen() {
                   <FileText size={20} />
                 </div>
                 <div>
-                  <span className="text-sm font-bold block">ID карта / Паспорт</span>
+                  <span className="text-sm font-bold block">{t('ID карта / Паспорт')}</span>
                   <span className="text-[10px] text-gray-400 italic">
-                    {user.isDocumentsVerified ? 'Проверка пройдена' : 'Требуется подтверждение'}
+                    {user.isDocumentsVerified ? t('Проверка пройдена') : t('Требуется подтверждение')}
                   </span>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => {
                   setUser({...user, isDocumentsVerified: true});
-                  alert("Документы успешно загружены!");
+                  alert(t('Документы успешно загружены!'));
                 }}
                 className={`text-xs px-4 py-2 rounded-xl font-bold transition-all ${
-                  user.isDocumentsVerified 
-                  ? 'bg-green-100 text-green-600' 
+                  user.isDocumentsVerified
+                  ? 'bg-green-100 text-green-600'
                   : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
                 }`}
               >
-                {user.isDocumentsVerified ? 'Готово' : 'Загрузить'}
+                {user.isDocumentsVerified ? t('Готово') : t('Загрузить')}
               </button>
             </div>
           </div>
         </section>
 
-        {/* Данные мастера */}
         <section>
           <div className="flex items-center gap-2 mb-4 text-gray-500 uppercase text-xs font-bold tracking-wider">
-            <Briefcase size={14} /> <span>Профиль специалиста</span>
+            <Briefcase size={14} /> <span>{t('Профиль специалиста')}</span>
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-sm space-y-5 border border-gray-100">
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase">Категория</label>
+              <label className="text-[10px] font-bold text-gray-400 uppercase">{t('Категория')}</label>
               <select
                 className="w-full border-b border-gray-100 py-2 outline-none bg-transparent focus:border-blue-700 transition-colors"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               >
-                <option>Сантехник</option>
-                <option>Слесарь</option>
-                <option>Клининг</option>
-                <option>Электрик</option>
-                <option>Курьер</option>
+                <option value="Сантехник">{t('Сантехник')}</option>
+                <option value="Слесарь">{t('Слесарь')}</option>
+                <option value="Клининг">{t('Клининг')}</option>
+                <option value="Электрик">{t('Электрик')}</option>
+                <option value="Курьер">{t('Курьер')}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase">Навыки (через запятую)</label>
+              <label className="text-[10px] font-bold text-gray-400 uppercase">{t('Навыки (через запятую)')}</label>
               <input
                 type="text"
-                placeholder="Сварка, установка окон..."
+                placeholder={t('Сварка, установка окон...')}
                 className="w-full border-b border-gray-100 py-2 outline-none focus:border-blue-700 transition-colors"
                 value={formData.skills}
                 onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
@@ -159,9 +152,9 @@ export function EditProfileScreen() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase">Опыт работы</label>
+              <label className="text-[10px] font-bold text-gray-400 uppercase">{t('Опыт работы')}</label>
               <textarea
-                placeholder="Расскажите о себе..."
+                placeholder={t('Расскажите о себе...')}
                 className="w-full border-b border-gray-100 py-2 outline-none h-20 resize-none focus:border-blue-700 transition-colors text-sm"
                 value={formData.bio}
                 onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
@@ -169,7 +162,7 @@ export function EditProfileScreen() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase">Цена в час (₸)</label>
+              <label className="text-[10px] font-bold text-gray-400 uppercase">{t('Цена в час (₸)')}</label>
               <input
                 type="number"
                 placeholder="5000"

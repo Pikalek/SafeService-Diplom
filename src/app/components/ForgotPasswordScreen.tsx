@@ -1,24 +1,27 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { Shield, ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
+import { useAppContext } from "../../context/AppContext";
 
 export function ForgotPasswordScreen() {
+  const { lang, translate } = useAppContext();
+  const t = (text: string) => translate(text, lang);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [isSent, setIsSent] = useState(false);
   const navigate = useNavigate();
 
-  const handleReset = (e: React.FormEvent) => {
+  const handleReset = (e: FormEvent) => {
     e.preventDefault();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    
+
     if (!emailRegex.test(email)) {
-      setError("Введите корректный Email");
+      setError(t("Введите корректный Email"));
       return;
     }
 
     setError("");
-    setIsSent(true); // Показываем экран успеха
+    setIsSent(true);
   };
 
   if (isSent) {
@@ -27,10 +30,12 @@ export function ForgotPasswordScreen() {
         <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
           <CheckCircle2 className="w-10 h-10 text-green-600" />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Проверьте почту</h2>
-        <p className="text-gray-600 mb-8">Мы отправили инструкции на {email}</p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">{t("Проверьте почту")}</h2>
+        <p className="text-gray-600 mb-8">
+          {t("Мы отправили инструкции на")} {email}
+        </p>
         <button onClick={() => navigate("/login")} className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold">
-          Вернуться ко входу
+          {t("Вернуться ко входу")}
         </button>
       </div>
     );
@@ -43,8 +48,8 @@ export function ForgotPasswordScreen() {
         <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-4">
           <Mail className="w-8 h-8 text-blue-700" />
         </div>
-        <h1 className="text-3xl font-bold mb-2">Восстановление</h1>
-        <p className="text-gray-600">Мы отправим вам ссылку для смены пароля</p>
+        <h1 className="text-3xl font-bold mb-2">{t("Восстановление")}</h1>
+        <p className="text-gray-600">{t("Мы отправим вам ссылку для смены пароля")}</p>
       </div>
       <form onSubmit={handleReset} className="space-y-6">
         <input
@@ -55,7 +60,7 @@ export function ForgotPasswordScreen() {
           placeholder="example@mail.com"
         />
         {error && <p className="text-red-500 text-xs">{error}</p>}
-        <button type="submit" className="w-full bg-blue-700 text-white py-4 rounded-xl font-bold">Отправить</button>
+        <button type="submit" className="w-full bg-blue-700 text-white py-4 rounded-xl font-bold">{t("Отправить")}</button>
       </form>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from "react"; // Добавили useState
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import {
   ArrowLeft,
@@ -6,121 +6,121 @@ import {
   Lock,
   AlertTriangle,
   CheckCircle2,
+  Trash2,
+  Monitor,
+  Tablet
 } from "lucide-react";
+import { useApp } from "../../context/AppContext";
 
 export function SecurityScreen() {
   const navigate = useNavigate();
+  const { t } = useApp();
 
-  // 1. Создаем состояние со списком устройств (кроме текущего)
   const [sessions, setSessions] = useState([
-    { id: 1, name: "MacBook Pro", city: "Астана, Казахстан", date: "5 марта, 2026 в 09:15" },
-    { id: 2, name: "iPad", city: "Алматы, Казахстан", date: "3 марта, 2026 в 18:42" },
+    { id: 1, name: "MacBook Pro", city: "Астана, Казахстан", date: "5 марта, 2026 в 09:15", type: 'desktop' },
+    { id: 2, name: "iPad Air", city: "Алматы, Казахстан", date: "3 марта, 2026 в 18:42", type: 'tablet' },
   ]);
 
-  // 2. Функция для удаления
   const terminateSession = (id: number) => {
-    setSessions(sessions.filter(session => session.id !== id));
+    setSessions(prev => prev.filter(session => session.id !== id));
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
-      {/* Header */}
-      <div className="bg-white px-6 pt-12 pb-6 border-b border-gray-200">
-        <button onClick={() => navigate(-1)} className="mb-4 transition-transform active:scale-90">
-          <ArrowLeft className="w-6 h-6 text-gray-700" />
+    <div className="min-h-screen bg-gray-50 max-w-md mx-auto flex flex-col font-sans pb-10">
+      {/* HEADER */}
+      <div className="bg-blue-600 p-6 pt-12 flex items-center gap-4 sticky top-0 z-40 shadow-lg shrink-0">
+        <button onClick={() => navigate(-1)} className="p-2 bg-white/20 rounded-full text-white">
+          <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Безопасность</h1>
-        <p className="text-gray-600">Управление настройками безопасности</p>
+        <h1 className="text-lg font-black text-white uppercase tracking-wider">
+          {t('Управление сессиями')}
+        </h1>
       </div>
 
-      {/* Login History */}
-      <div className="px-6 py-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">История входов</h2>
-        <div className="bg-white rounded-2xl shadow-sm divide-y divide-gray-100">
+      <div className="p-6 space-y-6 flex-1 overflow-y-auto">
+        {/* LOGIN HISTORY */}
+        <section>
+          <h2 className="text-[11px] font-black uppercase text-gray-400 mb-3 ml-2 tracking-widest">
+            {t('История входов')}
+          </h2>
           
-          {/* Current Session (Всегда остается) */}
-          <div className="p-4">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Smartphone className="w-5 h-5 text-green-600" />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="font-semibold text-gray-900">iPhone 15 Pro</h3>
-                  <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Текущий</span>
-                </div>
-                <p className="text-sm text-gray-600">Алматы, Казахстан</p>
-                <p className="text-xs text-gray-500 mt-1">Сегодня, 14:23</p>
-              </div>
-              <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
-            </div>
-          </div>
-
-          {/* Динамический список сессий */}
-          {sessions.map((session) => (
-            <div key={session.id} className="p-4">
+          <div className="bg-white rounded-[32px] shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-50">
+            {/* Current Session */}
+            <div className="p-5">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Smartphone className="w-5 h-5 text-gray-600" />
+                <div className="w-12 h-12 bg-green-500 rounded-2xl flex items-center justify-center text-white">
+                  <Smartphone className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 mb-1">{session.name}</h3>
-                  <p className="text-sm text-gray-600">{session.city}</p>
-                  <p className="text-xs text-gray-500 mt-1">{session.date}</p>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-gray-900">iPhone 15 Pro</h3>
+                    <span className="text-[8px] bg-green-500 text-white px-2 py-0.5 rounded-full font-black uppercase">
+                      {t('ONLINE')}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500">Алматы, Казахстан</p>
+                  <p className="text-[10px] text-gray-400 mt-1 italic">{t('Текущее устройство')}</p>
                 </div>
-                <button 
-                  onClick={() => terminateSession(session.id)} // Вызов функции удаления
-                  className="text-sm text-red-600 font-semibold transition-all duration-200 hover:text-red-700 hover:scale-105 active:scale-95"
-                >
-                  Завершить
-                </button>
+                <CheckCircle2 className="w-5 h-5 text-green-500" />
               </div>
             </div>
-          ))}
 
-          {sessions.length === 0 && (
-            <div className="p-6 text-center text-sm text-gray-500">
-              Других активных сессий не найдено
-            </div>
-          )}
-        </div>
-      </div>
+            {/* Other Sessions */}
+            {sessions.map((session) => (
+              <div key={session.id} className="p-5">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center text-gray-400 font-bold">
+                    {session.type === 'desktop' ? <Monitor className="w-6 h-6" /> : <Tablet className="w-6 h-6" />}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-gray-800">{session.name}</h3>
+                    <p className="text-xs text-gray-500">{session.city}</p>
+                    <p className="text-[10px] text-gray-400 mt-1">{session.date}</p>
+                  </div>
+                  <button onClick={() => terminateSession(session.id)} className="p-2 text-red-500">
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            ))}
 
-      {/* Остальные блоки (Suspicious Activity, Password) без изменений */}
-      <div className="px-6 pb-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Подозрительная активность</h2>
-        <div className="bg-white rounded-2xl shadow-sm p-4">
+            {sessions.length === 0 && (
+              <div className="p-10 text-center">
+                <p className="text-xs text-gray-400 font-bold uppercase">
+                  {t('Других активных сессий не найдено')}
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* NOTIFICATIONS */}
+        <section className="bg-white rounded-[32px] p-6 shadow-sm border border-gray-100">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <AlertTriangle className="w-6 h-6 text-yellow-600" />
+            <div className="w-12 h-12 bg-orange-100 rounded-2xl flex items-center justify-center text-orange-600">
+              <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 mb-2">Уведомления о безопасности</h3>
-              <p className="text-sm text-gray-600 mb-3">Мы будем уведомлять вас о любых подозрительных входах...</p>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-700">Включить уведомления</span>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" defaultChecked className="sr-only peer" />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-700"></div>
-                </label>
-              </div>
+              <h3 className="font-bold text-gray-900 mb-1">{t('Уведомления о входе')}</h3>
+              <p className="text-[11px] text-gray-500 leading-relaxed">
+                {t('Мы пришлем пуш-уведомление, если заметим активность с нового устройства.')}
+              </p>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div className="px-6 pb-10">
-        <div className="bg-white rounded-2xl shadow-sm p-4 hover:bg-gray-50 transition-colors">
-          <button className="w-full flex items-center gap-4 text-left">
-            <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Lock className="w-6 h-6 text-gray-700" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 mb-1">Изменить пароль</h3>
-              <p className="text-sm text-gray-600">Последнее изменение 15 дней назад</p>
-            </div>
-          </button>
-        </div>
+        {/* ACTION BUTTON */}
+        <button onClick={() => navigate('/security-center')} className="w-full bg-white rounded-[28px] p-5 shadow-sm border border-gray-100 flex items-center gap-4">
+          <div className="w-12 h-12 bg-gray-900 rounded-2xl flex items-center justify-center text-white">
+            <Lock className="w-6 h-6" />
+          </div>
+          <div className="text-left">
+            <h3 className="font-bold text-gray-900">{t('Изменить пароль')}</h3>
+            <p className="text-[10px] text-gray-400 font-bold uppercase">
+              {t('Последнее обновление')}: 15 {t('дней назад')}
+            </p>
+          </div>
+        </button>
       </div>
     </div>
   );

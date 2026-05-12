@@ -1,191 +1,195 @@
-import { useState } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, MapPin, Star, Filter, Navigation } from 'lucide-react';
+import { 
+  ArrowLeft, 
+  MapPin, 
+  Star, 
+  Filter, 
+  Navigation, 
+  Search 
+} from 'lucide-react';
+import { YMaps, Map, Placemark } from '@pbe/react-yandex-maps';
 import { providers } from '../data/mockData';
+
+interface Provider {
+  id: string;
+  name: string;
+  photo: string;
+  category: string;
+  rating: number;
+  distance: string;
+  price: string;
+  ordersCompleted: number;
+  trustScore: number;
+  verified?: boolean;
+}
 
 export function ProvidersMapScreen() {
   const navigate = useNavigate();
-  const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
+  const mapRef = useRef<any>(null);
+  const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [onlyVerified, setOnlyVerified] = useState(false);
 
-  const selectedProviderData = selectedProvider 
-    ? providers.find(p => p.id === selectedProvider) 
-    : null;
+  const almatyCenter = [43.238949, 76.889709];
+
+  // 1. Фиксируем координаты мастеров, чтобы они не менялись при клике
+  const providersWithCoords = useMemo(() => {
+    return (providers as Provider[]).map((p, index) => ({
+      ...p,
+      // Генерируем стабильные координаты один раз
+      coords: [
+        almatyCenter[0] + (Math.sin(index) * 0.02), 
+        almatyCenter[1] + (Math.cos(index) * 0.02)
+      ]
+    }));
+  }, []);
+
+  // 2. Фильтруем уже тех, у кого есть координаты
+  const filteredProviders = useMemo(() => {
+    return providersWithCoords.filter(p => {
+      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            p.category.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesFilter = onlyVerified ? p.verified : true;
+      return matchesSearch && matchesFilter;
+    });
+  }, [searchQuery, onlyVerified, providersWithCoords]);
+
+  const selectedProviderData = useMemo(() => 
+    filteredProviders.find(p => p.id === selectedProviderId),
+    [selectedProviderId, filteredProviders]
+  );
+
+  const goToMyLocation = () => {
+    if (mapRef.current) {
+      mapRef.current.setCenter(almatyCenter, 14, { duration: 500 });
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="h-screen bg-white max-w-md mx-auto flex flex-col overflow-hidden relative">
+      
       {/* Header */}
-      <div className="bg-blue-700 px-6 pt-12 pb-4 flex-shrink-0">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-blue-600 px-6 pt-12 pb-6 text-white flex flex-col gap-4 shadow-lg z-20">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate(-1)} className="text-white">
+            <button onClick={() => navigate(-1)} className="p-1 active:scale-90 transition-all">
               <ArrowLeft className="w-6 h-6" />
             </button>
-            <h1 className="text-2xl font-bold text-white">Карта исполнителей</h1>
+            <h1 className="text-xl font-bold tracking-tight text-white">Мастера Алматы</h1>
           </div>
-          <button className="text-white">
+          <button 
+            onClick={() => setOnlyVerified(!onlyVerified)}
+            className={`p-2 rounded-full transition-all ${onlyVerified ? 'bg-white text-blue-600 shadow-lg' : 'hover:bg-white/10 text-white'}`}
+          >
             <Filter className="w-6 h-6" />
           </button>
         </div>
+
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-300" />
+          <input 
+            type="text" 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Поиск мастера или услуги..."
+            className="w-full bg-blue-500/30 border border-blue-400/30 rounded-2xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-blue-200 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all"
+          />
+        </div>
       </div>
 
-      {/* Map Area - Simplified representation */}
-      <div className="flex-1 relative bg-gray-100">
-        {/* Mock map background with grid pattern */}
-        <div className="absolute inset-0" style={{
-          backgroundImage: `
-            linear-gradient(0deg, transparent 24%, rgba(100, 116, 139, 0.05) 25%, rgba(100, 116, 139, 0.05) 26%, transparent 27%, transparent 74%, rgba(100, 116, 139, 0.05) 75%, rgba(100, 116, 139, 0.05) 76%, transparent 77%, transparent),
-            linear-gradient(90deg, transparent 24%, rgba(100, 116, 139, 0.05) 25%, rgba(100, 116, 139, 0.05) 26%, transparent 27%, transparent 74%, rgba(100, 116, 139, 0.05) 75%, rgba(100, 116, 139, 0.05) 76%, transparent 77%, transparent)
-          `,
-          backgroundSize: '50px 50px',
-          backgroundPosition: 'center center'
-        }}>
-          {/* Streets representation */}
-          <div className="absolute inset-0">
-            <svg className="w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
-              <line x1="0" y1="30%" x2="100%" y2="30%" stroke="#64748b" strokeWidth="3" />
-              <line x1="0" y1="60%" x2="100%" y2="60%" stroke="#64748b" strokeWidth="3" />
-              <line x1="30%" y1="0" x2="30%" y2="100%" stroke="#64748b" strokeWidth="3" />
-              <line x1="70%" y1="0" x2="70%" y2="100%" stroke="#64748b" strokeWidth="3" />
-            </svg>
-          </div>
-        </div>
+      {/* Map */}
+      <div className="flex-1 relative bg-[#f8f9fa]">
+        <YMaps query={{ lang: 'ru_RU' }}>
+          <Map 
+            defaultState={{ center: almatyCenter, zoom: 12 }} 
+            width="100%" 
+            height="100%"
+            instanceRef={(ref) => (mapRef.current = ref)}
+            options={{ suppressMapOpenBlock: true }}
+          >
+            <Placemark 
+              geometry={almatyCenter} 
+              options={{ preset: 'islands#blueUserCircleIcon', iconColor: '#1e4ed8' }}
+            />
 
-        {/* User location marker */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-          <div className="relative">
-            <div className="w-4 h-4 bg-blue-600 rounded-full border-4 border-white shadow-lg animate-pulse" />
-            <div className="absolute inset-0 w-4 h-4 bg-blue-600 rounded-full opacity-30 animate-ping" />
-          </div>
-          <p className="absolute top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-gray-700 bg-white px-2 py-1 rounded-lg shadow">
-            Вы здесь
-          </p>
-        </div>
+            {filteredProviders.map((p) => (
+              <Placemark
+                key={p.id}
+                geometry={p.coords}
+                onClick={() => setSelectedProviderId(p.id)} // Исправлено на ID
+                options={{
+                  preset: p.verified ? 'islands#blueEducationIcon' : 'islands#blueHomeIcon',
+                  iconColor: selectedProviderId === p.id ? '#1e3a8a' : '#3b82f6'
+                }}
+              />
+            ))}
+          </Map>
+        </YMaps>
 
-        {/* Provider markers */}
-        {providers.map((provider, index) => {
-          const positions = [
-            { top: '25%', left: '40%' },
-            { top: '45%', left: '65%' },
-            { top: '35%', left: '25%' },
-            { top: '65%', left: '45%' },
-            { top: '55%', left: '75%' },
-            { top: '70%', left: '30%' },
-          ];
-
-          const position = positions[index] || { top: '50%', left: '50%' };
-          const isSelected = selectedProvider === provider.id;
-
-          return (
-            <button
-              key={provider.id}
-              onClick={() => setSelectedProvider(provider.id)}
-              className="absolute z-20 group"
-              style={position}
-            >
-              <div className={`relative transition-transform ${isSelected ? 'scale-125' : 'group-hover:scale-110'}`}>
-                <div className={`w-10 h-10 rounded-full border-3 ${
-                  isSelected ? 'border-blue-600 ring-4 ring-blue-200' : 'border-white'
-                } shadow-lg overflow-hidden`}>
-                  <img 
-                    src={provider.photo} 
-                    alt={provider.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                {provider.verified && (
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                )}
-                
-                {/* Tooltip */}
-                {!isSelected && (
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                    <div className="bg-gray-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
-                      {provider.name}
-                    </div>
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
-                  </div>
-                )}
-              </div>
-            </button>
-          );
-        })}
-
-        {/* My Location Button */}
-        <button className="absolute bottom-24 right-6 z-30 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors">
-          <Navigation className="w-5 h-5 text-blue-600" />
+        <button 
+          onClick={goToMyLocation}
+          className="absolute bottom-6 right-6 z-10 w-12 h-12 bg-white rounded-full shadow-2xl flex items-center justify-center text-blue-600 active:scale-90 border border-gray-100"
+        >
+          <Navigation className="w-6 h-6 rotate-45" />
         </button>
       </div>
 
-      {/* Bottom Sheet - Provider Details */}
-      {selectedProviderData && (
-        <div className="flex-shrink-0 bg-white rounded-t-3xl shadow-2xl p-6 max-h-72 overflow-y-auto">
-          <div className="flex gap-4 mb-4">
-            <img
-              src={selectedProviderData.photo}
-              alt={selectedProviderData.name}
-              className="w-20 h-20 rounded-xl object-cover"
-            />
-            <div className="flex-1">
-              <h3 className="font-bold text-gray-900 mb-1">{selectedProviderData.name}</h3>
-              <p className="text-sm text-gray-600 mb-2">{selectedProviderData.category}</p>
-              <div className="flex items-center gap-3 text-sm">
-                <div className="flex items-center gap-1">
-                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                  <span className="font-medium">{selectedProviderData.rating}</span>
+      {/* Bottom Sheet */}
+      <div className={`bg-white rounded-t-[32px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-40 transition-all duration-300 ${
+        selectedProviderData ? 'translate-y-0' : 'translate-y-[20%]'
+      }`}>
+        <div className="w-12 h-1.5 bg-gray-200 rounded-full mx-auto my-4" />
+        
+        {selectedProviderData ? (
+          <div className="px-6 pb-10">
+            <div className="flex gap-4 mb-6">
+              <div className="relative">
+                <img src={selectedProviderData.photo} alt="" className="w-16 h-16 rounded-2xl object-cover" />
+                {selectedProviderData.verified && (
+                  <div className="absolute -top-1 -right-1 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center border-2 border-white">
+                    <span className="text-white text-[10px] font-bold">✓</span>
+                  </div>
+                )}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-gray-900 text-lg">{selectedProviderData.name}</h3>
+                  <div className="flex items-center gap-1 bg-yellow-50 px-2 py-0.5 rounded-lg">
+                    <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                    <span className="text-xs font-bold text-yellow-700">{selectedProviderData.rating}</span>
+                  </div>
                 </div>
-                <span className="text-gray-400">•</span>
-                <div className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4 text-gray-400" />
-                  <span className="text-gray-600">{selectedProviderData.distance}</span>
+                <p className="text-sm text-gray-500">{selectedProviderData.category}</p>
+                <div className="flex items-center gap-2 text-[10px] font-bold text-blue-600 uppercase mt-1">
+                  <MapPin className="w-3 h-3" />
+                  <span>{selectedProviderData.distance}</span>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="space-y-2 mb-4">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Цена</span>
-              <span className="font-semibold text-gray-900">{selectedProviderData.price}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Заказов выполнено</span>
-              <span className="font-semibold text-gray-900">{selectedProviderData.ordersCompleted}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Trust Score</span>
-              <span className="font-semibold text-blue-700">{selectedProviderData.trustScore}%</span>
+            <div className="grid grid-cols-2 gap-3">
+              <button 
+                onClick={() => navigate(`/provider/${selectedProviderData.id}`)} 
+                className="py-3.5 bg-gray-100 text-gray-900 rounded-2xl font-bold text-sm"
+              >
+                Профиль
+              </button>
+              <button 
+                onClick={() => navigate(`/order/${selectedProviderId}`)} 
+                className="py-3.5 bg-blue-600 text-white rounded-2xl font-bold text-sm shadow-lg shadow-blue-200"
+              >
+                Заказать
+              </button>
             </div>
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={() => navigate(`/provider/${selectedProviderData.id}`)}
-              className="py-3 bg-blue-700 text-white rounded-xl font-medium hover:bg-blue-800 transition-colors"
-            >
-              Подробнее
-            </button>
-            <button
-              onClick={() => navigate(`/order/${selectedProviderData.id}`)}
-              className="py-3 bg-white border border-blue-700 text-blue-700 rounded-xl font-medium hover:bg-blue-50 transition-colors"
-            >
-              Заказать
-            </button>
+        ) : (
+          <div className="px-6 pb-12 text-center">
+            <p className="text-sm font-bold text-gray-900">Мастера Алматы</p>
+            <p className="text-xs text-gray-500 mt-1">Выберите метку на карте</p>
           </div>
-        </div>
-      )}
-
-      {/* Bottom Sheet Placeholder - when no provider selected */}
-      {!selectedProviderData && (
-        <div className="flex-shrink-0 bg-white rounded-t-3xl shadow-2xl p-6">
-          <div className="text-center text-gray-500">
-            <MapPin className="w-12 h-12 mx-auto mb-2 text-gray-300" />
-            <p className="text-sm">Выберите исполнителя на карте</p>
-            <p className="text-xs text-gray-400 mt-1">Нажмите на маркер для подробной информации</p>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import {
   ArrowLeft,
   Globe,
-  Moon,
   Bell,
   Lock,
   Eye,
@@ -13,15 +12,29 @@ import {
 export function SettingsScreen() {
   const navigate = useNavigate();
   const [language, setLanguage] = useState<"ru" | "kk">("ru");
-  const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState({
     orders: true,
     messages: true,
     promotions: false,
   });
 
+  // Состояние для открытия юридических документов
+  const [showLegal, setShowLegal] = useState<{ title: string; content: string } | null>(null);
+
+  // Тексты документов
+  const legalTexts = {
+    terms: {
+      title: "Условия использования",
+      content: "1. Общие положения\nИспользуя SafeService, вы соглашаетесь с данными правилами.\n\n2. Регистрация\nВы обязуетесь предоставлять достоверную информацию при создании профиля.\n\n3. Безопасность\nСервис обеспечивает защиту транзакций, но пользователь несет ответственность за сохранность пароля.\n\n4. Оплата\nВсе платежи проходят через защищенный шлюз. Возврат средств осуществляется согласно регламенту сервиса."
+    },
+    privacy: {
+      title: "Политика конфиденциальности",
+      content: "1. Сбор данных\nМы собираем только те данные, которые необходимы для работы сервиса (имя, телефон).\n\n2. Использование\nВаши данные используются для связи с исполнителями и обработки заказов.\n\n3. Передача третьим лицам\nМы не передаем ваши личные данные рекламным компаниям.\n\n4. Хранение\nДанные хранятся в зашифрованном виде на защищенных серверах."
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
+    <div className="min-h-screen bg-gray-50 max-w-md mx-auto relative">
       {/* Header */}
       <div className="bg-white px-6 pt-12 pb-6 border-b border-gray-200">
         <button onClick={() => navigate(-1)} className="mb-4">
@@ -66,32 +79,6 @@ export function SettingsScreen() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Theme */}
-      <div className="px-6 pb-6">
-        <div className="bg-white rounded-2xl shadow-sm p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Moon className="w-6 h-6 text-gray-700" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900">Темная тема</h3>
-                <p className="text-sm text-gray-600">Снижает нагрузку на глаза</p>
-              </div>
-            </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={darkMode}
-                onChange={(e) => setDarkMode(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-700"></div>
-            </label>
           </div>
         </div>
       </div>
@@ -154,7 +141,7 @@ export function SettingsScreen() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Bell className="w-6 h-6 text-purple-700" />
+                  < Bell className="w-6 h-6 text-purple-700" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900">Акции</h3>
@@ -186,7 +173,10 @@ export function SettingsScreen() {
           Конфиденциальность и безопасность
         </h2>
         <div className="bg-white rounded-2xl shadow-sm divide-y divide-gray-100">
-          <button className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+          <button 
+            onClick={() => navigate("/security-center")}
+            className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+          >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
                 <Lock className="w-6 h-6 text-blue-700" />
@@ -199,7 +189,10 @@ export function SettingsScreen() {
             <ChevronRight className="w-5 h-5 text-gray-400" />
           </button>
 
-          <button className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+          <button 
+            onClick={() => navigate("/security")}
+            className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+          >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0">
                 <Eye className="w-6 h-6 text-gray-700" />
@@ -220,12 +213,51 @@ export function SettingsScreen() {
           <p className="text-sm text-gray-600 mb-1">SafeService</p>
           <p className="text-xs text-gray-500">Версия 1.0.0</p>
           <div className="mt-3 flex justify-center gap-4 text-sm">
-            <button className="text-blue-700">Условия использования</button>
+            <button 
+              onClick={() => setShowLegal(legalTexts.terms)}
+              className="text-blue-700 hover:underline"
+            >
+              Условия использования
+            </button>
             <span className="text-gray-300">|</span>
-            <button className="text-blue-700">Политика конфиденциальности</button>
+            <button 
+              onClick={() => setShowLegal(legalTexts.privacy)}
+              className="text-blue-700 hover:underline"
+            >
+              Политика конфиденциальности
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Модальное окно для статей */}
+      {showLegal && (
+        <div className="fixed inset-0 bg-white z-50 flex flex-col">
+          <div className="px-6 pt-12 pb-4 border-b flex items-center gap-4">
+            <button onClick={() => setShowLegal(null)}>
+              <ArrowLeft className="w-6 h-6 text-gray-700" />
+            </button>
+            <h2 className="text-xl font-bold text-gray-900">{showLegal.title}</h2>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto p-6 text-gray-600 leading-relaxed">
+            {showLegal.content.split('\n').map((line, i) => (
+              <p key={i} className={line.trim() === "" ? "h-2" : "mb-2"}>
+                {line}
+              </p>
+            ))}
+          </div>
+          
+          <div className="p-6 bg-gray-50">
+            <button 
+              onClick={() => setShowLegal(null)}
+              className="w-full py-4 bg-blue-700 text-white rounded-2xl font-bold shadow-lg shadow-blue-200"
+            >
+              Принять и закрыть
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

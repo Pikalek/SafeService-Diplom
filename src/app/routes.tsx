@@ -19,11 +19,22 @@ import { SecurityCenterScreen } from "./components/SecurityCenterScreen";
 import { SafeDealScreen } from "./components/SafeDealScreen";
 import { OrderTrackingScreen } from "./components/OrderTrackingScreen";
 import { ProvidersMapScreen } from "./components/ProvidersMapScreen";
+import { NotificationsScreen } from "./components/NotificationsScreen"; 
+import { HelpScreen } from "./components/HelpScreen";
+import { SupportChatScreen } from "./components/SupportChatScreen";
+import { ForgotPasswordScreen } from "./components/ForgotPasswordScreen";
+
+// ДОБАВЛЯЕМ: Экран редактирования профиля
+import { EditProfileScreen } from "./components/EditProfileScreen";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <SplashScreen />,
+  },
+  {
+    path: "/support-chat",
+    element: <SupportChatScreen />,
   },
   {
     path: "/onboarding",
@@ -36,6 +47,10 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginScreen />,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPasswordScreen />,
   },
   {
     path: "/app",
@@ -67,6 +82,11 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  // ДОБАВЛЯЕМ: Путь для редактирования профиля
+  {
+    path: "/edit-profile",
+    element: <EditProfileScreen />,
+  },
   {
     path: "/provider/:id",
     element: <ProviderProfileScreen />,
@@ -96,8 +116,16 @@ export const router = createBrowserRouter([
     element: <SecurityCenterScreen />,
   },
   {
+    path: "/notifications",
+    element: <NotificationsScreen />,
+  },
+  {
     path: "/safe-deal/:orderId",
     element: <SafeDealScreen />,
+  },
+  {
+    path: "/help",
+    element: <HelpScreen />,
   },
   {
     path: "/order-tracking/:orderId",

@@ -10,22 +10,60 @@ export function RegisterScreen() {
     password: "",
     confirmPassword: "",
   });
+
+  // Состояние ошибок
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    // Очищаем ошибку поля при вводе
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (formData.name.trim().length < 2) {
+      newErrors.name = "Введите полное имя";
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      newErrors.email = "Некорректный email";
+    }
+
+    if (formData.phone.length < 10) {
+      newErrors.phone = "Введите корректный номер телефона";
+    }
+
+    if (formData.password.length < 8) {
+      newErrors.password = "Пароль должен быть не менее 8 символов";
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Пароли не совпадают";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate("/app");
+    if (validate()) {
+      console.log("Регистрация успешна:", formData);
+      navigate("/app");
+    }
   };
 
-  // Password strength indicator
   const getPasswordStrength = () => {
-    const password = formData.password;
+    const { password } = formData;
     let strength = 0;
     if (password.length >= 8) strength++;
     if (/[A-Z]/.test(password)) strength++;
@@ -49,76 +87,75 @@ export function RegisterScreen() {
           <p className="text-gray-600">Создайте безопасный аккаунт</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          {/* Имя */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Имя
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Имя</label>
             <input
               type="text"
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                errors.name ? "border-red-500 bg-red-50" : "border-gray-300 focus:ring-blue-700"
+              }`}
               placeholder="Сисенов Бекзат"
-              required
             />
+            {errors.name && <p className="text-red-500 text-xs mt-1 ml-1">{errors.name}</p>}
           </div>
 
+          {/* Телефон */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Телефон
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
             <input
               type="tel"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                errors.phone ? "border-red-500 bg-red-50" : "border-gray-300 focus:ring-blue-700"
+              }`}
               placeholder="+7 (___) ___-__-__"
-              required
             />
+            {errors.phone && <p className="text-red-500 text-xs mt-1 ml-1">{errors.phone}</p>}
           </div>
 
+          {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
             <input
               type="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                errors.email ? "border-red-500 bg-red-50" : "border-gray-300 focus:ring-blue-700"
+              }`}
               placeholder="example@mail.com"
-              required
             />
+            {errors.email && <p className="text-red-500 text-xs mt-1 ml-1">{errors.email}</p>}
           </div>
 
+          {/* Пароль */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Пароль
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Пароль</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+                className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                  errors.password ? "border-red-500 bg-red-50" : "border-gray-300 focus:ring-blue-700"
+                }`}
                 placeholder="••••••••"
-                required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
               >
-                {showPassword ? (
-                  <EyeOff className="w-5 h-5" />
-                ) : (
-                  <Eye className="w-5 h-5" />
-                )}
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
             </div>
             
@@ -128,82 +165,68 @@ export function RegisterScreen() {
                   {[0, 1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className={`h-1 flex-1 rounded ${
+                      className={`h-1 flex-1 rounded transition-colors ${
                         i < passwordStrength ? strengthColors[passwordStrength - 1] : "bg-gray-200"
                       }`}
                     />
                   ))}
                 </div>
                 <p className="text-xs text-gray-600">
-                  {passwordStrength > 0 ? `Надежность: ${strengthLabels[passwordStrength - 1]}` : ""}
+                  {passwordStrength > 0 && `Надежность: ${strengthLabels[passwordStrength - 1]}`}
                 </p>
+                {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
               </div>
             )}
           </div>
 
+          {/* Подтверждение пароля */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Подтверждение пароля
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Подтверждение пароля</label>
             <div className="relative">
               <input
                 type={showConfirmPassword ? "text" : "password"}
                 name="confirmPassword"
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+                className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                  errors.confirmPassword ? "border-red-500 bg-red-50" : "border-gray-300 focus:ring-blue-700"
+                }`}
                 placeholder="••••••••"
-                required
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
               >
-                {showConfirmPassword ? (
-                  <EyeOff className="w-5 h-5" />
-                ) : (
-                  <Eye className="w-5 h-5" />
-                )}
+                {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
             </div>
             {formData.confirmPassword && (
               <div className="mt-2 flex items-center gap-1 text-sm">
                 {formData.password === formData.confirmPassword ? (
-                  <>
-                    <Check className="w-4 h-4 text-green-600" />
-                    <span className="text-green-600">Пароли совпадают</span>
-                  </>
+                  <div className="flex items-center text-green-600 gap-1">
+                    <Check className="w-4 h-4" /> <span>Пароли совпадают</span>
+                  </div>
                 ) : (
-                  <>
-                    <X className="w-4 h-4 text-red-600" />
-                    <span className="text-red-600">Пароли не совпадают</span>
-                  </>
+                  <div className="flex items-center text-red-600 gap-1">
+                    <X className="w-4 h-4" /> <span>Пароли не совпадают</span>
+                  </div>
                 )}
               </div>
             )}
           </div>
 
-          <div className="pt-2">
-            <button
-              type="submit"
-              className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm"
-            >
-              Зарегистрироваться
-            </button>
-          </div>
+          <button
+            type="submit"
+            className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-all shadow-sm active:scale-95"
+          >
+            Зарегистрироваться
+          </button>
         </form>
 
         <div className="mt-6 text-center">
           <span className="text-gray-600">Уже есть аккаунт? </span>
-          <Link to="/login" className="text-blue-700 font-semibold hover:underline">
-            Войти
-          </Link>
-        </div>
-
-        <div className="mt-6 flex items-center justify-center gap-2 text-sm text-gray-500">
-          <Shield className="w-4 h-4 text-blue-700" />
-          <span>Ваши данные защищены</span>
+          <Link to="/login" className="text-blue-700 font-semibold hover:underline">Войти</Link>
         </div>
       </div>
     </div>

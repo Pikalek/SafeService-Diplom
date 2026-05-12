@@ -1,12 +1,13 @@
-import { Outlet, Link, useLocation } from "react-router";
-import { Home, ShoppingBag, MessageSquare, Heart, User, Sparkles } from "lucide-react";
-import { useState } from "react";
-import { AIAssistant } from "../components/AIAssistant";
+import { Outlet, Link, useLocation } from 'react-router';
+import { Home, ShoppingBag, MessageSquare, Heart, User, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { AIAssistant } from '../components/AIAssistant';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export function MainLayout() {
   const location = useLocation();
   const [showAIAssistant, setShowAIAssistant] = useState(false);
-  
+
   const navItems = [
     { path: '/app', icon: Home, label: 'Главная' },
     { path: '/app/orders', icon: ShoppingBag, label: 'Заказы' },
@@ -16,43 +17,48 @@ export function MainLayout() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20 max-w-md mx-auto relative">
-      <Outlet />
+    <div className="min-h-screen bg-gray-50 pb-20 max-w-md mx-auto relative isolate overflow-hidden">
       
-      {/* AI Assistant Floating Button */}
+      {/* initial={false} — убирает анимацию при самой первой загрузке (чтобы не мигало на старте).
+        mode="wait" — СНАЧАЛА старая страница полностью исчезает, ПОТОМ появляется новая.
+      */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.main
+          key={location.pathname} 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.12, ease: "linear" }} // Максимально короткая анимация
+          className="w-full"
+        >
+          <Outlet />
+        </motion.main>
+      </AnimatePresence>
+
+      {/* AI Button */}
       <button
         onClick={() => setShowAIAssistant(true)}
-        className="fixed bottom-20 right-6 w-14 h-14 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-40 animate-pulse"
+        className="fixed bottom-24 right-6 w-14 h-14 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full shadow-lg flex items-center justify-center z-40"
       >
         <Sparkles className="w-6 h-6 text-white" />
       </button>
 
-      {/* AI Assistant Modal */}
       <AIAssistant isOpen={showAIAssistant} onClose={() => setShowAIAssistant(false)} />
-      
-      {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 max-w-md mx-auto">
-        <div className="flex justify-around items-center h-16">
+
+      {/* Навигация */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 max-w-md mx-auto h-16">
+        <div className="flex justify-around items-center h-full">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             const Icon = item.icon;
-            
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className="flex flex-col items-center justify-center flex-1 h-full"
+                className="flex flex-col items-center justify-center flex-1 h-full active:opacity-60"
               >
-                <Icon
-                  className={`w-5 h-5 ${
-                    isActive ? 'text-blue-700' : 'text-gray-500'
-                  }`}
-                />
-                <span
-                  className={`text-xs mt-1 ${
-                    isActive ? 'text-blue-700' : 'text-gray-500'
-                  }`}
-                >
+                <Icon className={`w-5 h-5 ${isActive ? 'text-blue-700' : 'text-gray-500'}`} />
+                <span className={`text-[10px] font-medium mt-1 ${isActive ? 'text-blue-700' : 'text-gray-500'}`}>
                   {item.label}
                 </span>
               </Link>

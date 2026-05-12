@@ -6,12 +6,48 @@ export function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  
+  // Добавляем состояние для ошибок
+  const [errors, setErrors] = useState({ email: "", password: "" });
+  
   const navigate = useNavigate();
+
+  // Функция валидации
+  const validate = () => {
+    let valid = true;
+    let newErrors = { email: "", password: "" };
+
+    // Валидация Email (простая проверка на формат)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+      newErrors.email = "Введите Email";
+      valid = false;
+    } else if (!emailRegex.test(email)) {
+      newErrors.email = "Неверный формат почты";
+      valid = false;
+    }
+
+    // Валидация пароля
+    if (!password) {
+      newErrors.password = "Введите пароль";
+      valid = false;
+    } else if (password.length < 6) {
+      newErrors.password = "Пароль должен быть не менее 6 символов";
+      valid = false;
+    }
+
+    setErrors(newErrors);
+    return valid;
+  };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock login
-    navigate("/app");
+    
+    // Если валидация прошла успешно — пускаем дальше
+    if (validate()) {
+      console.log("Успешный вход:", { email, password });
+      navigate("/app");
+    }
   };
 
   return (
@@ -25,21 +61,30 @@ export function LoginScreen() {
           <p className="text-gray-600">Рады видеть вас снова!</p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleLogin} className="space-y-5" noValidate>
+          {/* Блок Email */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Email или телефон
             </label>
             <input
-              type="text"
+              type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors({ ...errors, email: "" }); // Снимаем ошибку при наборе
+              }}
+              className={`w-full px-4 py-3 border rounded-xl transition-all focus:outline-none focus:ring-2 ${
+                errors.email 
+                  ? "border-red-500 focus:ring-red-200 bg-red-50" 
+                  : "border-gray-300 focus:ring-blue-700 focus:border-transparent"
+              }`}
               placeholder="example@mail.com"
-              required
             />
+            {errors.email && <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.email}</p>}
           </div>
 
+          {/* Блок Пароля */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Пароль
@@ -48,10 +93,16 @@ export function LoginScreen() {
               <input
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (errors.password) setErrors({ ...errors, password: "" }); // Снимаем ошибку при наборе
+                }}
+                className={`w-full px-4 py-3 border rounded-xl transition-all focus:outline-none focus:ring-2 ${
+                  errors.password 
+                    ? "border-red-500 focus:ring-red-200 bg-red-50" 
+                    : "border-gray-300 focus:ring-blue-700 focus:border-transparent"
+                }`}
                 placeholder="••••••••"
-                required
               />
               <button
                 type="button"
@@ -65,6 +116,7 @@ export function LoginScreen() {
                 )}
               </button>
             </div>
+            {errors.password && <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.password}</p>}
           </div>
 
           <div className="flex justify-end">
@@ -75,7 +127,7 @@ export function LoginScreen() {
 
           <button
             type="submit"
-            className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm"
+            className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm active:scale-[0.98]"
           >
             Войти
           </button>
@@ -106,7 +158,7 @@ export function LoginScreen() {
           </Link>
         </div>
 
-        <div className="mt-8 flex items-center justify-center gap-2 text-sm text-gray-500">
+        <div className="mt-8 mb-4 flex items-center justify-center gap-2 text-sm text-gray-500">
           <Shield className="w-4 h-4 text-blue-700" />
           <span>Защищенный вход</span>
         </div>

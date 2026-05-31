@@ -1,8 +1,8 @@
+import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router";
 import {
   ArrowLeft,
   Star,
-  MapPin,
   CheckCircle2,
   Shield,
   FileCheck,
@@ -10,17 +10,56 @@ import {
 } from "lucide-react";
 import { providers } from "../data/mockData";
 import { TrustScoreBadge } from "./TrustScoreBadge";
-import { useApp } from "../../context/AppContext"; // Импортируем контекст
+import { useApp } from "../../context/AppContext";
 
 export function ProviderProfileScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t } = useApp(); // Подключаем функцию перевода
+  const { t, lang, reviews } = useApp();
+  
   const provider = providers.find((p) => p.id === id);
+
+  // --- ЛОГИКА СИНХРОНИЗАЦИИ ИЗБРАННОГО ---
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
+    const saved = localStorage.getItem("favorites");
+    return saved ? JSON.parse(saved) : ["1", "2", "3"];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("favorites", JSON.stringify(favoriteIds));
+  }, [favoriteIds]);
 
   if (!provider) {
     return <div className="p-10 text-center font-bold">{t("Исполнитель не найден")}</div>;
   }
+
+  const isFavorite = favoriteIds.includes(provider.id);
+
+  const toggleFavorite = () => {
+    if (isFavorite) {
+      setFavoriteIds((prev) => prev.filter((favId) => favId !== provider.id));
+    } else {
+      setFavoriteIds((prev) => [...prev, provider.id]);
+    }
+  };
+
+  // 1. Динамическая фильтрация отзывов именно для этого исполнителя
+  const localProviderReviews = reviews.filter((review) => review.providerId === id);
+  const totalReviewsCount = provider.reviewsCount + localProviderReviews.length;
+  const totalOrdersCount = provider.ordersCompleted + localProviderReviews.length;
+
+  // 2. РАСЧЕТ ДИНАМИЧЕСКОГО СРЕДНЕГО РЕЙТИНГА
+  const calculateDynamicRating = () => {
+    if (localProviderReviews.length === 0) return provider.rating.toFixed(1);
+    
+    const baseScoreSum = provider.rating * provider.reviewsCount;
+    const newScoreSum = localProviderReviews.reduce((sum, r) => sum + r.rating, 0);
+    const average = (baseScoreSum + newScoreSum) / totalReviewsCount;
+    
+    return average.toFixed(1);
+  };
+
+  const dynamicRating = calculateDynamicRating();
 
   return (
     <div className="min-h-screen bg-gray-50 max-w-md mx-auto">
@@ -34,13 +73,21 @@ export function ProviderProfileScreen() {
         
         <button
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg"
+          className="absolute top-4 left-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform"
         >
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
 
-        <button className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg">
-          <Heart className="w-5 h-5 text-gray-700" />
+        {/* ИСПРАВЛЕННАЯ И СВЯЗАННАЯ КНОПКА ИЗБРАННОГО */}
+        <button 
+          onClick={toggleFavorite}
+          className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg active:scale-110 transition-transform"
+        >
+          <Heart 
+            className={`w-5 h-5 transition-colors ${
+              isFavorite ? "text-red-500 fill-current" : "text-gray-700"
+            }`} 
+          />
         </button>
       </div>
 
@@ -61,15 +108,19 @@ export function ProviderProfileScreen() {
           )}
         </div>
 
-        {/* Rating */}
+        {/* Rating & Orders Tracker */}
         <div className="flex items-center gap-4 mb-4">
           <div className="flex items-center gap-1">
             <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-            <span className="font-bold text-lg">{provider.rating}</span>
-            <span className="text-gray-600">({provider.reviewsCount} {t("отзывов")})</span>
+            <span className="font-bold text-lg text-gray-900">
+              {dynamicRating}
+            </span>
+            <span className="text-gray-500 text-sm">
+              ({totalReviewsCount} {t("отзывов")})
+            </span>
           </div>
-          <div className="text-gray-600">
-            {provider.ordersCompleted} {t("заказов")}
+          <div className="text-gray-500 text-sm">
+            {totalOrdersCount} {t("заказов")}
           </div>
         </div>
 
@@ -97,7 +148,7 @@ export function ProviderProfileScreen() {
         )}
       </div>
 
-      {/* Trust Score */}
+      {/* Trust Score Блок */}
       <div className="px-6 py-6 bg-gray-50">
         <TrustScoreBadge provider={provider} detailed />
       </div>
@@ -105,7 +156,7 @@ export function ProviderProfileScreen() {
       {/* Description */}
       <div className="px-6 py-6 bg-white mt-2">
         <h2 className="text-lg font-semibold text-gray-900 mb-3">{t("Описание")}</h2>
-        <p className="text-gray-700 leading-relaxed">{provider.description}</p>
+        <p className="text-gray-700 leading-relaxed">{t(provider.description)}</p>
       </div>
 
       {/* Services */}
@@ -126,19 +177,46 @@ export function ProviderProfileScreen() {
       {/* Price */}
       <div className="px-6 py-6 bg-white mt-2">
         <h2 className="text-lg font-semibold text-gray-900 mb-2">{t("Стоимость")}</h2>
-        <div className="text-2xl font-bold text-blue-700">{provider.price}</div>
+        <div className="text-2xl font-bold text-blue-700">
+          {lang === 'kk'
+            ? `${provider.priceSettings.type === 'hour' ? 'сағатына' : 'тапсырысқа'} ${provider.priceSettings.amount} ₸ бастап`
+            : `от ${provider.priceSettings.amount} ₸/${provider.priceSettings.type === 'hour' ? 'час' : 'заказ'}`
+          }
+        </div>
       </div>
 
-      {/* Reviews Preview */}
+      {/* Reviews Section */}
       <div className="px-6 py-6 bg-white mt-2 mb-24">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-gray-900">{t("Отзывы")}</h2>
-          <button className="text-sm text-blue-700 font-semibold">
+          <button className="text-sm text-blue-700 font-semibold hover:underline">
             {t("Все отзывы")}
           </button>
         </div>
         
         <div className="space-y-4">
+          {localProviderReviews.map((review, index) => (
+            <div key={`global-rev-${index}`} className="border-b border-gray-100 pb-4 animate-fade-in">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      className={`w-4 h-4 ${
+                        star <= review.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-200"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-sm text-gray-600">{review.date}</span>
+              </div>
+              <p className="text-gray-700 font-medium bg-blue-50/50 p-3 rounded-2xl border border-blue-50/80">
+                {review.comment}
+              </p>
+              <p className="text-sm text-gray-500 mt-2 font-semibold">{review.author}</p>
+            </div>
+          ))}
+
           <div className="border-b border-gray-100 pb-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex">
@@ -160,10 +238,10 @@ export function ProviderProfileScreen() {
       </div>
 
       {/* Bottom Button */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 max-w-md mx-auto">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 max-w-md mx-auto z-10">
         <Link
           to={`/order/${provider.id}`}
-          className="block w-full bg-blue-700 text-white py-4 rounded-xl font-semibold text-center hover:bg-blue-800 transition-colors shadow-sm"
+          className="block w-full bg-blue-700 text-white py-4 rounded-xl font-semibold text-center hover:bg-blue-800 transition-all shadow-sm active:scale-[0.99]"
         >
           {t("Заказать услугу")}
         </Link>

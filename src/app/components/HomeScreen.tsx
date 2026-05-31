@@ -158,8 +158,11 @@ export function HomeScreen() {
                   </div>
 
                   <div className="mt-2 flex items-center justify-between">
-                    <span className="text-blue-700 dark:text-blue-400 font-bold">
-                      {provider.price}
+                    <span className="text-blue-700 dark:text-blue-400 font-bold text-sm">
+                      {lang === 'kk' || lang === 'kz'
+                        ? `${provider.priceSettings.type === 'hour' ? 'сағатына' : 'тапсырысқа'} ${provider.priceSettings.amount} ₸ бастап`
+                        : `от ${provider.priceSettings.amount} ₸/${provider.priceSettings.type === 'hour' ? 'час' : 'заказ'}`
+                      }
                     </span>
                     <div className="flex items-center gap-1">
                       <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" />

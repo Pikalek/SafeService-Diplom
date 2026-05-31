@@ -1,7 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { dictionary } from "../utils/dictionary";
+import { orders as mockOrders } from "../app/data/mockData";
 
-// 1. Описываем структуру данных пользователя
+// --- ФУНКЦИЯ ЦЕНТРАЛИЗОВАННОЙ ЗАЩИТЫ ОТ XSS (Глобальный санитайзер ввода) ---
+export const sanitizeInput = (text: string): string => {
+  if (!text) return "";
+  return text
+    .replace(/</g, "&lt;")   // Нейтрализует открывающие HTML-теги <
+    .replace(/>/g, "&gt;")   // Нейтрализует закрывающие HTML-теги >
+    .replace(/"/g, "&quot;") // Экранирует двойные кавычки, ломая атрибуты тегов
+    .replace(/'/g, "&#x27;") // Экранирует одинарные кавычки
+    .replace(/\//g, "&#x2F;") // Обезвреживает закрывающие слеши в потенциальных тегах вроде </script>
+    .replace(/<\/?[^>]+(>|$)/g, ""); // Регулярное выражение жестко вырезает любые остаточные структуры HTML
+};
+
 interface UserData {
   name: string;
   phone: string;
@@ -16,6 +28,28 @@ interface UserData {
   isDocumentsVerified: boolean;
 }
 
+export interface GlobalReview {
+  orderId: string;
+  providerId: string;
+  author: string;
+  rating: number;
+  comment: string;
+  date: string;
+}
+
+export interface GlobalOrder {
+  id: string;
+  providerId: string;
+  providerName: string;
+  providerPhoto: string;
+  service: string;
+  price: string;
+  date: string;
+  time: string;
+  status: "pending" | "confirmed" | "in-progress" | "completed" | "cancelled";
+  description?: string;
+}
+
 interface AppContextType {
   lang: "ru" | "kk";
   setLang: (lang: "ru" | "kk") => void;
@@ -25,9 +59,16 @@ interface AppContextType {
   t: (text: string) => string;
   user: UserData;
   setUser: (user: UserData) => void;
+  reviews: GlobalReview[];
+  addReview: (review: GlobalReview) => void;
+  ordersList: GlobalOrder[];
+  completeOrder: (orderId: string) => void;
+  addNewOrder: (orderData: Omit<GlobalOrder, "id" | "status">) => void;
+  
+  // Экспортируем утилиту ИБ, чтобы ее можно было вызывать из любого экрана через useApp()
+  sanitizeInput: (text: string) => string;
 }
 
-// Локальные системные переводы (быстрый доступ)
 const translations: any = {
   ru: {
     search: "Поиск услуг...",
@@ -52,20 +93,15 @@ const translations: any = {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // --- ЛОГИКА ЯЗЫКА ---
-  // Используем функцию-инициализатор, чтобы прочитать localStorage ПЕРЕД первым рендером
   const [lang, setLang] = useState<"ru" | "kk">(() => {
     const saved = localStorage.getItem("app_lang");
     return (saved === "kk" || saved === "ru") ? saved : "ru";
   });
 
-  // Синхронизируем стейт с localStorage при каждом изменении
   useEffect(() => {
     localStorage.setItem("app_lang", lang);
-    console.log("Language updated to:", lang);
   }, [lang]);
 
-  // --- ЛОГИКА ТЕМЫ ---
   const [isDark, setIsDark] = useState(() => {
     return localStorage.getItem("is_dark") === "true";
   });
@@ -82,7 +118,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [isDark]);
 
-  // --- ФУНКЦИИ ПЕРЕВОДА ---
   const translate = (text: string, targetLang: "ru" | "kk") => {
     if (targetLang === "ru") return text;
     return (dictionary[targetLang] as any)?.[text] ?? text;
@@ -95,8 +130,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return translate(text, lang);
   };
 
-  // --- ДАННЫЕ ПОЛЬЗОВАТЕЛЯ ---
-  const [user, setUser] = useState<UserData>(() => {
+  const [user, setInternalUser] = useState<UserData>(() => {
     const saved = localStorage.getItem("user_data");
     const defaultData = {
       name: "Бекзат",
@@ -114,15 +148,90 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? { ...defaultData, ...JSON.parse(saved) } : defaultData;
   });
 
+  // ИБ-ОБЕРТКА НАД СЕТТЕРОМ ПРОФИЛЯ: Автоматически фильтрует критические текстовые поля
+  const setUser = (userData: UserData) => {
+    const safeUser: UserData = {
+      ...userData,
+      name: sanitizeInput(userData.name).substring(0, 40), // Строгий лимит длины имени
+      bio: sanitizeInput(userData.bio).substring(0, 200),
+      skills: sanitizeInput(userData.skills).substring(0, 150),
+      phone: userData.phone.replace(/[^0-9+() \-]/g, "") // Разрешаем только телефонные символы
+    };
+    setInternalUser(safeUser);
+  };
+
   useEffect(() => {
     localStorage.setItem("user_data", JSON.stringify(user));
   }, [user]);
+
+  const [reviews, setReviews] = useState<GlobalReview[]>(() => {
+    const saved = localStorage.getItem("app_global_reviews");
+    if (!saved) {
+      const oldSaved = localStorage.getItem("submitted_reviews");
+      if (oldSaved) {
+        try {
+          const parsed = JSON.parse(oldSaved);
+          return Object.entries(parsed).map(([orderId, data]: any) => ({
+            orderId,
+            providerId: "3",
+            author: "Александр К.",
+            rating: data.rating,
+            comment: sanitizeInput(data.comment), // На всякий случай фильтруем старые моки
+            date: "Сегодня"
+          }));
+        } catch (e) { return []; }
+      }
+    }
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  const addReview = (newReview: GlobalReview) => {
+    setReviews((prev) => {
+      const updated = [newReview, ...prev];
+      localStorage.setItem("app_global_reviews", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const [ordersList, setOrdersList] = useState<GlobalOrder[]>(() => {
+    const saved = localStorage.getItem("app_orders_list");
+    return saved ? JSON.parse(saved) : mockOrders;
+  });
+
+  const completeOrder = (orderId: string) => {
+    setOrdersList((prevOrders) => {
+      const updated = prevOrders.map((order) =>
+        order.id === orderId ? { ...order, status: "completed" as const } : order
+      );
+      localStorage.setItem("app_orders_list", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  // ИБ-ВАЛИДАЦИЯ ПРИ СОЗДАНИИ ЗАКАЗА: Защита текстового описания от вредоносных скриптов
+  const addNewOrder = (orderData: Omit<GlobalOrder, "id" | "status">) => {
+    setOrdersList((prevOrders) => {
+      const newOrder: GlobalOrder = {
+        id: `dyn-order-${Date.now()}`,
+        status: "pending",
+        ...orderData,
+        // Очищаем описание услуги от инъекций разметки или JS-кода
+        description: orderData.description ? sanitizeInput(orderData.description).substring(0, 300) : ""
+      };
+      const updated = [newOrder, ...prevOrders];
+      localStorage.setItem("app_orders_list", JSON.stringify(updated));
+      return updated;
+    });
+  };
 
   return (
     <AppContext.Provider value={{ 
       lang, setLang, isDark, setIsDark, translate,
       t, 
-      user, setUser 
+      user, setUser,
+      reviews, addReview,
+      ordersList, completeOrder, addNewOrder,
+      sanitizeInput // Экспортируем функцию санитизации
     }}>
       {children}
     </AppContext.Provider>

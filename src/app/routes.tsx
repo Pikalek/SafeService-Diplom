@@ -23,8 +23,6 @@ import { NotificationsScreen } from "./components/NotificationsScreen";
 import { HelpScreen } from "./components/HelpScreen";
 import { SupportChatScreen } from "./components/SupportChatScreen";
 import { ForgotPasswordScreen } from "./components/ForgotPasswordScreen";
-
-// ДОБАВЛЯЕМ: Экран редактирования профиля
 import { EditProfileScreen } from "./components/EditProfileScreen";
 
 export const router = createBrowserRouter([
@@ -61,7 +59,7 @@ export const router = createBrowserRouter([
         element: <HomeScreen />,
       },
       {
-        path: "orders",
+        path: "orders", // Доступен по адресу /app/orders
         element: <OrdersScreen />,
       },
       {
@@ -82,7 +80,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  // ДОБАВЛЯЕМ: Путь для редактирования профиля
   {
     path: "/edit-profile",
     element: <EditProfileScreen />,
@@ -92,7 +89,7 @@ export const router = createBrowserRouter([
     element: <ProviderProfileScreen />,
   },
   {
-    path: "/order/:providerId",
+    path: "/order/:id", // Изменили :providerId на :id для стабильности параметров
     element: <OrderServiceScreen />,
   },
   {

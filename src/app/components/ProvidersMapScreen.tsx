@@ -36,7 +36,7 @@ export function ProvidersMapScreen() {
   const almatyCenter = [43.238949, 76.889709];
 
   const providersWithCoords = useMemo(() => {
-    return (providers as Provider[]).map((p, index) => ({
+    return (providers as unknown as Provider[]).map((p, index) => ({
       ...p,
       coords: [
         almatyCenter[0] + (Math.sin(index) * 0.02), 

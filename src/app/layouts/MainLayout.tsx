@@ -3,10 +3,16 @@ import { Home, ShoppingBag, MessageSquare, Heart, User, Sparkles } from 'lucide-
 import { useState } from 'react';
 import { AIAssistant } from '../components/AIAssistant';
 import { motion, AnimatePresence } from 'framer-motion';
+// Импортируем хук из твоего контекста
+import { useApp } from '../../context/AppContext';
 
 export function MainLayout() {
   const location = useLocation();
   const [showAIAssistant, setShowAIAssistant] = useState(false);
+
+  // Подключаем функции перевода через useApp
+  const { lang, translate } = useApp();
+  const t = (text: string) => translate(text, lang);
 
   const navItems = [
     { path: '/app', icon: Home, label: 'Главная' },
@@ -19,16 +25,13 @@ export function MainLayout() {
   return (
     <div className="min-h-screen bg-gray-50 pb-20 max-w-md mx-auto relative isolate overflow-hidden">
       
-      {/* initial={false} — убирает анимацию при самой первой загрузке (чтобы не мигало на старте).
-        mode="wait" — СНАЧАЛА старая страница полностью исчезает, ПОТОМ появляется новая.
-      */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={location.pathname} 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.12, ease: "linear" }} // Максимально короткая анимация
+          transition={{ duration: 0.12, ease: "linear" }}
           className="w-full"
         >
           <Outlet />
@@ -59,7 +62,8 @@ export function MainLayout() {
               >
                 <Icon className={`w-5 h-5 ${isActive ? 'text-blue-700' : 'text-gray-500'}`} />
                 <span className={`text-[10px] font-medium mt-1 ${isActive ? 'text-blue-700' : 'text-gray-500'}`}>
-                  {item.label}
+                  {/* Оборачиваем текст в t() для перевода */}
+                  {t(item.label)}
                 </span>
               </Link>
             );

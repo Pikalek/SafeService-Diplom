@@ -26,13 +26,36 @@ export function MessagesScreen() {
   const t = (text: string) => translate(text, lang);
 
   const [chatList, setChatList] = useState<ChatMessage[]>(() => {
+    // 1. Получаем данные из localStorage
     const saved = localStorage.getItem("app_messages_state");
-    return saved ? JSON.parse(saved) : initialMessages;
+    let baseMessages = saved ? JSON.parse(saved) : initialMessages;
+    
+    // 2. ФИЛЬТРАЦИЯ: Полностью вырезаем техподдержку и ИИ
+    const filtered = baseMessages.filter((msg: ChatMessage) => 
+      msg.providerName !== "Служба поддержки" && 
+      msg.providerName !== "SafeService AI" && 
+      msg.orderId !== "support-ai" && // ID из твоего URL на скриншоте
+      msg.orderId !== "ai-assistant" &&
+      msg.orderId !== "system-support"
+    );
+
+    return filtered;
   });
 
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  // Эффект для принудительной очистки старого кеша (выполнится один раз)
+  useEffect(() => {
+    const hasCleaned = sessionStorage.getItem("cache_cleaned_v1");
+    if (!hasCleaned) {
+      localStorage.removeItem("app_messages_state"); // Удаляем старый кеш с поддержкой
+      sessionStorage.setItem("cache_cleaned_v1", "true");
+      window.location.reload(); // Перезагружаем для чистого запуска
+    }
+  }, []);
+
+  // Сохраняем только отфильтрованный список
   useEffect(() => {
     localStorage.setItem("app_messages_state", JSON.stringify(chatList));
   }, [chatList]);
@@ -104,14 +127,14 @@ export function MessagesScreen() {
           <button onClick={() => setActiveFilter("unread")} className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1 ${activeFilter === "unread" ? "bg-blue-700 text-white shadow-lg shadow-blue-200" : "bg-gray-100 text-gray-500"}`}>
             {t("Непрочитанные")}
             {chatList.some((m: ChatMessage) => m.unread > 0) && (
-              <span className={`w-1.5 h-1.5 rounded-full ${activeFilter === 'unread' ? 'bg-white' : 'bg-red-500'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${activeFilter === 'unread' ? 'bg-white' : 'bg-red-50'}`} />
             )}
           </button>
         </div>
       </div>
 
       {/* Chat List */}
-      <div className="flex-1">
+      <div className="flex-1 overflow-y-auto">
         {filteredMessages.length === 0 ? (
           <div className="text-center py-20 text-gray-400 text-sm">{t("Чатов пока нет")}</div>
         ) : (

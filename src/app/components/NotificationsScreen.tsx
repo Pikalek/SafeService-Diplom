@@ -21,6 +21,7 @@ export function NotificationsScreen() {
       </div>
 
       <div className="p-4 space-y-4">
+        {/* Первая карточка - Уведомление от Асқара */}
         <div className="bg-white rounded-[32px] p-5 shadow-sm border border-blue-50">
           <div className="flex gap-4 mb-4">
             <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shrink-0 shadow-lg shadow-blue-200">
@@ -32,7 +33,8 @@ export function NotificationsScreen() {
                 <span className="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-1 rounded-full uppercase">{t('Новое')}</span>
               </div>
               <p className="text-sm text-gray-600 mt-1 leading-relaxed">
-                {t('Александр: "Добрый день! Буду у вас через 20 минут. Подготовьте, пожалуйста, доступ к щитку."')}
+                {/* Исправлено имя на реального мастера и сообщение, как в чатах */}
+                {t('Асқар: "30 минуттан кейін боламын. Дайын болыңыз."')}
               </p>
             </div>
           </div>
@@ -44,7 +46,7 @@ export function NotificationsScreen() {
               {t('Позже')}
             </button>
             <button
-              onClick={() => navigate('/chat/123')}
+              onClick={() => navigate('/chat/1')}
               className="py-3 bg-blue-600 text-white rounded-xl font-bold text-sm shadow-md shadow-blue-100 active:scale-95 transition-all"
             >
               {t('Ответить')}
@@ -52,6 +54,7 @@ export function NotificationsScreen() {
           </div>
         </div>
 
+        {/* Вторая карточка - Заказ завершен */}
         <div className="bg-white rounded-[32px] p-5 shadow-sm border border-green-50">
           <div className="flex gap-4">
             <div className="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center shrink-0">
@@ -73,6 +76,7 @@ export function NotificationsScreen() {
           </div>
         </div>
 
+        {/* Третья карточка - Пропущенный звонок */}
         <div className="bg-red-50 rounded-[32px] p-5 border border-red-100">
           <div className="flex gap-4">
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shrink-0 shadow-sm">

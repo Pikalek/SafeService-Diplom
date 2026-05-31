@@ -8,14 +8,58 @@ export function EditProfileScreen() {
   const { user, setUser, lang, translate } = useAppContext();
   const t = (text: string) => translate(text, lang);
 
+  // Функция для динамического форматирования ввода телефона по маске +7 (7XX) XXX-XX-XX
+  const formatInputPhone = (value: string) => {
+    // Очищаем строку от всего, кроме цифр
+    const digits = value.replace(/\D/g, '');
+    
+    // Если строка пустая, так и оставляем
+    if (!digits.length) return '';
+
+    // Логика форматирования в зависимости от количества введенных цифр
+    // Если первая цифра 7 или 8, мы её пропускаем, чтобы не дублировать код страны
+    let cleanDigits = digits;
+    if (digits.startsWith('7') || digits.startsWith('8')) {
+      cleanDigits = digits.slice(1);
+    }
+
+    // Обрезаем до 10 знаков (номер без кода страны)
+    cleanDigits = cleanDigits.slice(0, 10);
+
+    // Собираем красивую маску по кусочкам
+    let formatted = '+7';
+    if (cleanDigits.length > 0) {
+      formatted += ` (${cleanDigits.slice(0, 3)}`;
+    }
+    if (cleanDigits.length >= 3) {
+      formatted += `) ${cleanDigits.slice(3, 6)}`;
+    }
+    if (cleanDigits.length >= 6) {
+      formatted += `-${cleanDigits.slice(6, 8)}`;
+    }
+    if (cleanDigits.length >= 8) {
+      formatted += `-${cleanDigits.slice(8, 10)}`;
+    }
+
+    return formatted;
+  };
+
   const [formData, setFormData] = useState({
     name: user?.name || '',
-    phone: user?.phone || '',
+    // Сразу форматируем старый номер при загрузке, если он есть
+    phone: user?.phone ? formatInputPhone(user.phone) : '',
     bio: user?.bio || '',
     skills: user?.skills || '',
     category: user?.category || 'Клининг',
     price: user?.price || '',
   });
+
+  // Перехватчик изменения телефона
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawValue = e.target.value;
+    const formattedPhone = formatInputPhone(rawValue);
+    setFormData({ ...formData, phone: formattedPhone });
+  };
 
   const handleSave = () => {
     const isProvider = formData.category !== '' && formData.price !== '';
@@ -49,7 +93,7 @@ export function EditProfileScreen() {
         <div className="flex flex-col items-center">
           <div className="relative">
             <div className="w-24 h-24 bg-gray-200 rounded-full border-4 border-white shadow-sm overflow-hidden">
-              <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`} alt="avatar" />
+              <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.name}`} alt="avatar" />
             </div>
             <button className="absolute bottom-0 right-0 bg-blue-700 p-2 rounded-full text-white border-4 border-gray-50">
               <Camera size={16} />
@@ -78,9 +122,9 @@ export function EditProfileScreen() {
               <input
                 type="tel"
                 placeholder="+7 (777) 000-00-00"
-                className="w-full border-b border-gray-100 py-2 outline-none focus:border-blue-700 transition-colors font-medium"
+                className="w-full border-b border-gray-100 py-2 outline-none focus:border-blue-700 transition-colors font-bold text-gray-800 tracking-wide"
                 value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                onChange={handlePhoneChange} // Используем наш новый обработчик!
               />
             </div>
           </div>
@@ -93,13 +137,13 @@ export function EditProfileScreen() {
           <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${user.isDocumentsVerified ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
+                <div className={`p-2 rounded-lg ${user?.isDocumentsVerified ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
                   <FileText size={20} />
                 </div>
                 <div>
                   <span className="text-sm font-bold block">{t('ID карта / Паспорт')}</span>
                   <span className="text-[10px] text-gray-400 italic">
-                    {user.isDocumentsVerified ? t('Проверка пройдена') : t('Требуется подтверждение')}
+                    {user?.isDocumentsVerified ? t('Проверка пройдена') : t('Требуется подтверждение')}
                   </span>
                 </div>
               </div>
@@ -109,12 +153,12 @@ export function EditProfileScreen() {
                   alert(t('Документы успешно загружены!'));
                 }}
                 className={`text-xs px-4 py-2 rounded-xl font-bold transition-all ${
-                  user.isDocumentsVerified
+                  user?.isDocumentsVerified
                   ? 'bg-green-100 text-green-600'
                   : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
                 }`}
               >
-                {user.isDocumentsVerified ? t('Готово') : t('Загрузить')}
+                {user?.isDocumentsVerified ? t('Готово') : t('Загрузить')}
               </button>
             </div>
           </div>

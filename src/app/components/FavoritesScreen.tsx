@@ -8,19 +8,23 @@ export function FavoritesScreen() {
   const { lang, translate } = useAppContext();
   const t = (text: string) => translate(text, lang);
 
+  // Инициализируем массив ID избранных мастеров из localStorage
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
     const saved = localStorage.getItem("favorites");
     return saved ? JSON.parse(saved) : ["1", "2", "3"];
   });
 
+  // Следим за изменениями списка и сохраняем обновленный массив в память
   useEffect(() => {
     localStorage.setItem("favorites", JSON.stringify(favoriteIds));
   }, [favoriteIds]);
 
+  // Удаление мастера из избранного при клике на сердечко
   const toggleFavorite = (id: string) => {
     setFavoriteIds(prev => prev.filter(favId => favId !== id));
   };
 
+  // Фильтруем мастеров, оставляя только тех, чьи ID есть в списке избранного
   const favoriteProviders = providers.filter(p => favoriteIds.includes(p.id));
 
   return (
@@ -80,12 +84,6 @@ export function FavoritesScreen() {
                     </div>
                     <span className="text-gray-500">
                       {provider.ordersCompleted} {t("заказов")}
-                    </span>
-                  </div>
-
-                  <div className="mt-2">
-                    <span className="text-blue-700 font-bold text-lg">
-                      {provider.price} {t("₸/час")}
                     </span>
                   </div>
                 </div>

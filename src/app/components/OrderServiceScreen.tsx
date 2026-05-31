@@ -5,11 +5,15 @@ import { providers } from "../data/mockData";
 import { useAppContext } from "../../context/AppContext";
 
 export function OrderServiceScreen() {
-  const { providerId } = useParams();
+  const params = useParams();
+  // Считываем id мастера из параметров роута
+  const id = params.id; 
   const navigate = useNavigate();
-  const { lang, translate } = useAppContext();
+  
+  const { lang, translate, addNewOrder } = useAppContext();
   const t = (text: string) => translate(text, lang);
-  const provider = providers.find((p) => p.id === providerId);
+  
+  const provider = providers.find((p) => p.id === id);
 
   const [formData, setFormData] = useState({
     date: "",
@@ -19,12 +23,17 @@ export function OrderServiceScreen() {
   const [images, setImages] = useState<string[]>([]);
 
   if (!provider) {
-    return <div>{t("Исполнитель не найден")}</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 max-w-md mx-auto">
+        <div className="text-center font-bold text-gray-500">{t("Исполнитель не найден")}</div>
+      </div>
+    );
   }
 
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
+      // Имитируем загрузку (в реальном проекте здесь будет FormData или FileReader)
       const newImages = Array.from(files).map(() => "https://via.placeholder.com/150");
       setImages([...images, ...newImages]);
     }
@@ -36,8 +45,26 @@ export function OrderServiceScreen() {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    const mockOrderId = "1";
-    navigate(`/safe-deal/${mockOrderId}`);
+    
+    if (!formData.date || !formData.time || !formData.description) return;
+
+    // Форматируем цену для сохранения в историю
+    const orderPrice = `${provider.priceSettings.amount} ₸`;
+
+    // 1. Создаем реальный заказ в глобальном стейте / localStorage
+    addNewOrder({
+      providerId: provider.id,
+      providerName: provider.name,
+      providerPhoto: provider.photo,
+      service: provider.category,
+      price: orderPrice,
+      date: formData.date.split("-").reverse().join("."), // Конвертируем YYYY-MM-DD в DD.MM.YYYY
+      time: formData.time,
+      description: formData.description,
+    });
+
+    // 2. Перенаправляем на страницу списка заказов внутри MainLayout лейаута
+    navigate("/app/orders");
   };
 
   return (
@@ -46,7 +73,7 @@ export function OrderServiceScreen() {
       <div className="bg-white px-6 pt-12 pb-6 border-b border-gray-200">
         <button
           onClick={() => navigate(-1)}
-          className="mb-4"
+          className="mb-4 p-1 hover:bg-gray-100 rounded-full transition-colors inline-block"
         >
           <ArrowLeft className="w-6 h-6 text-gray-700" />
         </button>
@@ -77,7 +104,7 @@ export function OrderServiceScreen() {
               type="date"
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
               required
             />
           </div>
@@ -94,7 +121,7 @@ export function OrderServiceScreen() {
               type="time"
               value={formData.time}
               onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
+              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
               required
             />
           </div>
@@ -109,7 +136,7 @@ export function OrderServiceScreen() {
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             rows={4}
-            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent resize-none"
+            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent resize-none bg-white text-gray-800"
             placeholder={t("Опишите подробно, что нужно сделать...")}
             required
           />
@@ -142,7 +169,7 @@ export function OrderServiceScreen() {
             </div>
           )}
 
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors bg-white">
             <Image className="w-8 h-8 text-gray-400 mb-2" />
             <span className="text-sm text-gray-600">{t("Нажмите для загрузки")}</span>
             <input
@@ -159,7 +186,12 @@ export function OrderServiceScreen() {
         <div className="bg-blue-50 p-4 rounded-xl">
           <div className="flex items-center justify-between">
             <span className="text-gray-700">{t("Примерная стоимость")}</span>
-            <span className="text-xl font-bold text-blue-700">{provider.price}</span>
+            <span className="text-xl font-bold text-blue-700">
+              {lang === 'kk'
+                ? `${provider.priceSettings.amount} ₸ бастап`
+                : `от ${provider.priceSettings.amount} ₸`
+              }
+            </span>
           </div>
           <p className="text-xs text-gray-600 mt-2">
             {t("Точная стоимость будет согласована с исполнителем")}
@@ -168,10 +200,10 @@ export function OrderServiceScreen() {
       </form>
 
       {/* Bottom Button */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 max-w-md mx-auto">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 max-w-md mx-auto z-10">
         <button
           onClick={handleSubmit}
-          className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm"
+          className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm active:scale-[0.99]"
         >
           {t("Отправить заказ")}
         </button>

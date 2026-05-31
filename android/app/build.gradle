@@ -8,9 +8,11 @@ android {
         applicationId "kz.safeservice.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Увеличиваем версию для обновления на телефоне
-        versionCode 2
-        versionName "1.1"
+
+        // Увеличиваем версию для корректного обновления
+        versionCode 3
+        versionName "1.2" // Новая версия с исправлениями перевода
+
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
@@ -38,6 +40,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    // Исправлена опечатка в переменной andrчoidxJunitVersion
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

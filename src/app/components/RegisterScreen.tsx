@@ -4,7 +4,7 @@ import { Shield, Eye, EyeOff, Check, X } from "lucide-react";
 import { useApp } from "../../context/AppContext"; // Импортируем контекст
 
 export function RegisterScreen() {
-  const { t } = useApp(); // Подключаем функцию перевода
+  const { t, fetchUser } = useApp(); // Подключаем функцию перевода
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -54,13 +54,44 @@ export function RegisterScreen() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (validate()) {
-      console.log("Регистрация успешна:", formData);
-      navigate("/app");
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (validate()) {
+    try {
+      const response = await fetch("http://localhost:5000/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: formData.phone,
+          password: formData.password,
+          fullName: formData.name,
+          email: formData.email, // <--- ВЫ ЗАБЫЛИ ЭТУ СТРОКУ
+          role: "client"
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        console.log("Регистрация успешна:", data);
+        const token = data.token ?? data.authToken;
+
+        if (token) {
+          localStorage.setItem("authToken", token);
+          await fetchUser(token);
+          navigate("/app");
+        } else {
+          navigate("/login");
+        }
+      } else {
+        alert(data.error || "Ошибка регистрации");
+      }
+    } catch (error) {
+      console.error("Ошибка сети:", error);
+      alert("Сервер недоступен!");
     }
-  };
+  }
+};
 
   const getPasswordStrength = () => {
     const { password } = formData;

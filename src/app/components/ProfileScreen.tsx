@@ -19,6 +19,7 @@ export function ProfileScreen() {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   const handleConfirmLogout = () => {
+    localStorage.removeItem("authToken");
     navigate('/login');
   };
 

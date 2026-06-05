@@ -4,25 +4,23 @@ import { Shield, Eye, EyeOff, Fingerprint } from "lucide-react";
 import { useAppContext } from "../../context/AppContext";
 
 export function LoginScreen() {
-  const { lang, translate } = useAppContext();
+  const { lang, translate, fetchUser } = useAppContext();
   const t = (text: string) => translate(text, lang);
-  const [email, setEmail] = useState("");
+  
+  // Используем login вместо phone, чтобы принимать и email, и телефон
+  const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState({ login: "", password: "" });
 
   const navigate = useNavigate();
 
   const validate = () => {
     let valid = true;
-    let newErrors = { email: "", password: "" };
+    let newErrors = { login: "", password: "" };
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email) {
-      newErrors.email = t("Введите Email");
-      valid = false;
-    } else if (!emailRegex.test(email)) {
-      newErrors.email = t("Неверный формат почты");
+    if (!login) {
+      newErrors.login = t("Введите Email или телефон");
       valid = false;
     }
 
@@ -38,12 +36,38 @@ export function LoginScreen() {
     return valid;
   };
 
-  const handleLogin = (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
 
     if (validate()) {
-      console.log(t("Успешный вход:"), { email, password });
-      navigate("/app");
+      try {
+        const response = await fetch("http://localhost:5000/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ login, password }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          console.log("Успешный вход, токен получен:", data.token);
+          const token = data.token ?? data.authToken;
+
+          if (!token) {
+            setErrors({ ...errors, password: "Сервер не вернул токен" });
+            return;
+          }
+
+          localStorage.setItem("authToken", token);
+          await fetchUser(token);
+          navigate("/app");
+        } else {
+          setErrors({ ...errors, password: data.message || "Ошибка входа" });
+        }
+      } catch (error) {
+        console.error("Ошибка соединения с сервером:", error);
+        setErrors({ ...errors, login: "Сервер недоступен" });
+      }
     }
   };
 
@@ -64,20 +88,20 @@ export function LoginScreen() {
               {t("Email или телефон")}
             </label>
             <input
-              type="email"
-              value={email}
+              type="text"
+              value={login}
               onChange={(e) => {
-                setEmail(e.target.value);
-                if (errors.email) setErrors({ ...errors, email: "" });
+                setLogin(e.target.value);
+                if (errors.login) setErrors({ ...errors, login: "" });
               }}
               className={`w-full px-4 py-3 border rounded-xl transition-all focus:outline-none focus:ring-2 ${
-                errors.email
+                errors.login
                   ? "border-red-500 focus:ring-red-200 bg-red-50"
                   : "border-gray-300 focus:ring-blue-700 focus:border-transparent"
               }`}
-              placeholder="example@mail.com"
+              placeholder="example@mail.com или 7771234567"
             />
-            {errors.email && <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.email}</p>}
+            {errors.login && <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.login}</p>}
           </div>
 
           <div>

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { dictionary } from "../utils/dictionary";
 import { orders as mockOrders } from "../app/data/mockData";
 
@@ -59,6 +59,7 @@ interface AppContextType {
   t: (text: string) => string;
   user: UserData;
   setUser: (user: UserData) => void;
+  fetchUser: (token?: string) => Promise<UserData | null>;
   reviews: GlobalReview[];
   addReview: (review: GlobalReview) => void;
   ordersList: GlobalOrder[];
@@ -91,6 +92,35 @@ const translations: any = {
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const defaultUserData: UserData = {
+  name: "",
+  phone: "",
+  email: "",
+  bio: "",
+  skills: "",
+  category: "",
+  price: "",
+  isProvider: false,
+  isPhoneVerified: false,
+  isEmailVerified: false,
+  isDocumentsVerified: false
+};
+
+const mapApiUserToUserData = (apiUser: any): UserData => ({
+  ...defaultUserData,
+  name: apiUser?.name ?? apiUser?.fullName ?? "",
+  phone: apiUser?.phone ?? "",
+  email: apiUser?.email ?? "",
+  bio: apiUser?.bio ?? "",
+  skills: apiUser?.skills ?? "",
+  category: apiUser?.category ?? "",
+  price: apiUser?.price ?? "",
+  isProvider: Boolean(apiUser?.isProvider ?? apiUser?.role === "provider"),
+  isPhoneVerified: Boolean(apiUser?.isPhoneVerified),
+  isEmailVerified: Boolean(apiUser?.isEmailVerified),
+  isDocumentsVerified: Boolean(apiUser?.isDocumentsVerified)
+});
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<"ru" | "kk">(() => {
@@ -130,23 +160,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return translate(text, lang);
   };
 
-  const [user, setInternalUser] = useState<UserData>(() => {
-    const saved = localStorage.getItem("user_data");
-    const defaultData = {
-      name: "Бекзат",
-      phone: "+7 (777) 123-45-67",
-      email: "bekzat@example.com",
-      bio: "",
-      skills: "",
-      category: "Клининг",
-      price: "",
-      isProvider: false,
-      isPhoneVerified: true,
-      isEmailVerified: false,
-      isDocumentsVerified: false
-    };
-    return saved ? { ...defaultData, ...JSON.parse(saved) } : defaultData;
-  });
+  const [user, setInternalUser] = useState<UserData>(defaultUserData);
 
   // ИБ-ОБЕРТКА НАД СЕТТЕРОМ ПРОФИЛЯ: Автоматически фильтрует критические текстовые поля
   const setUser = (userData: UserData) => {
@@ -161,8 +175,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   useEffect(() => {
-    localStorage.setItem("user_data", JSON.stringify(user));
-  }, [user]);
+    localStorage.removeItem("user_data");
+  }, []);
+
+  const fetchUser = useCallback(async (token?: string): Promise<UserData | null> => {
+    const authToken = token ?? localStorage.getItem("authToken");
+
+    if (!authToken) {
+      setInternalUser(defaultUserData);
+      return null;
+    }
+
+    const response = await fetch("http://localhost:5000/api/auth/me", {
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+      },
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      localStorage.removeItem("authToken");
+      setInternalUser(defaultUserData);
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch current user");
+    }
+
+    const data = await response.json();
+    const nextUser = mapApiUserToUserData(data.user ?? data);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+
+  useEffect(() => {
+    void fetchUser();
+  }, [fetchUser]);
 
   const [reviews, setReviews] = useState<GlobalReview[]>(() => {
     const saved = localStorage.getItem("app_global_reviews");
@@ -184,6 +232,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return saved ? JSON.parse(saved) : [];
   });
+
 
   const addReview = (newReview: GlobalReview) => {
     setReviews((prev) => {
@@ -228,7 +277,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider value={{ 
       lang, setLang, isDark, setIsDark, translate,
       t, 
-      user, setUser,
+      user, setUser, fetchUser,
       reviews, addReview,
       ordersList, completeOrder, addNewOrder,
       sanitizeInput // Экспортируем функцию санитизации
